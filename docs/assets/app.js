@@ -38,6 +38,8 @@
     var v = JSON.stringify({ id: acc.id, at: Date.now() });
     del(LS, SKEY); del(SS, SKEY);
     set(remember ? LS : SS, SKEY, v);
+    // Each CA sign-in starts the demo with all AI Agent suggestions showing again.
+    if (acc.role === 'ca' && st) st.clearAiDone();
     return acc;
   }
   var auth = {
@@ -268,7 +270,8 @@
     col: function (task) { return state.moves[task.id] || task.col; },
     move: function (tid, col) { state.moves[tid] = col; save(); },
     aiDone: function (id) { return !!state.aiDone[id]; },
-    setAiDone: function (id) { state.aiDone[id] = true; save(); }
+    setAiDone: function (id) { state.aiDone[id] = true; save(); },
+    clearAiDone: function () { state.aiDone = {}; save(); }
   };
   // seed: the client has read the first 2 messages, the CA has read all seeded ones
   if (state.read['acme:client'] === undefined) { state.read['acme:client'] = 1; state.read['acme:ca'] = THREAD.acme.length; save(); }

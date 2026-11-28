@@ -19,6 +19,7 @@
     var upcoming = D.DEADLINES.filter(function (d) { return !d.done && P.days(d.d) <= 18; }).slice(0, 6);
     var overdueN = S.tasks().filter(function (t) { return S.col(t) !== 'filed' && P.days(t.due) < 0; }).length + 4; // + 4 at other (unlisted) clients
     var ai = D.AI_SUGGESTIONS.filter(function (a) { return !S.aiDone(a.id); });
+    var hidden = D.AI_SUGGESTIONS.length - ai.length;
     var health = ['acme', 'vivid', 'karthik', 'shakti', 'coastal'].map(P.client);
 
     // activity = live events from this browser + seeded log
@@ -52,7 +53,8 @@
           '<div class="grow"><div class="t">' + P.tag(d.type) + ' ' + esc(d.t) + '</div><div class="d">' + esc(d.who) + '</div></div>' + P.dueBadge(d.d) + '</a>';
       }).join('') + '</section>' +
 
-      '<section class="card ai-card"><div class="card-h"><div style="display:flex;align-items:center;gap:10px"><span class="av ai sm">✦</span><div><h3>AI Agent</h3><div class="s" style="color:#a5b4fc"><span class="pulse"></span> Monitoring your practice</div></div></div></div>' +
+      '<section class="card ai-card"><div class="card-h"><div style="display:flex;align-items:center;gap:10px"><span class="av ai sm">✦</span><div><h3>AI Agent</h3><div class="s" style="color:#a5b4fc"><span class="pulse"></span> Monitoring your practice</div></div></div>' +
+      (hidden ? '<button class="btn btn-ghost sm" id="ai-restore" style="color:#c7d2fe;border-color:rgba(199,210,254,.35);background:transparent">↺ Show ' + hidden + ' dismissed</button>' : '') + '</div>' +
       (ai.length ? ai.map(function (a) {
         return '<div class="ai-item">' + esc(a.text) + '<div class="acts">' +
           (a.href ? '<a class="btn btn-white sm" href="' + a.href + '">' + esc(a.btn) + '</a>' : '<button class="btn btn-white sm" data-ai="' + a.id + '">' + esc(a.btn) + '</button>') +
@@ -71,6 +73,7 @@
         return '<div class="row"' + (a.fresh ? ' style="background:#f5f7ff"' : '') + '><span class="av sm ' + a.c + '">' + ic(a.i, 12, 2.4) + '</span><div class="grow"><div class="t" style="font-weight:400">' + a.t + (a.fresh ? ' <span class="badge b-indigo">New</span>' : '') + '</div><div class="d">' + a.d + '</div></div></div>';
       }).join('') + '</section></div>';
 
+    var rb = el.querySelector('#ai-restore'); if (rb) rb.onclick = function () { S.clearAiDone(); render(); P.toast('AI suggestions restored'); };
     el.querySelectorAll('[data-dismiss]').forEach(function (b) { b.onclick = function () { S.setAiDone(b.dataset.dismiss); render(); P.toast('Suggestion dismissed'); }; });
     el.querySelectorAll('[data-ai]').forEach(function (b) { b.onclick = function () { (b.dataset.ai === 'ai1' ? drafts : rebalance)(); }; });
     el.querySelector('#new-eng').onclick = newEngagement;
