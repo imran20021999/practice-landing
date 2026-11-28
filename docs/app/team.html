@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team & Roles — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="team" data-crumbs="<b>Team & Roles</b>">
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, esc = P.esc;
+  var el = document.getElementById('content');
+  var RB = { Partner: 'b-violet', Senior: 'b-blue', Preparer: 'b-amber', Intern: 'b-gray' };
+  var Y = '<span class="ck">✓</span>', N = '<span class="xx">✗</span>', W = function (t) { return '<span class="wn">⚠ ' + t + '</span>'; };
+  var MATRIX = [
+    ['View all clients', Y, Y, W('Assigned only'), W('Assigned only')],
+    ['Create & edit filings (prepare)', Y, Y, Y, N],
+    ['Approve / sign filing (review)', Y, Y, N, N],
+    ['Submit to GSTN / IT portal', Y, W('With approval'), N, N],
+    ['Upload documents to vault', Y, Y, Y, W('Supervised')],
+    ['Delete documents', Y, W('Own uploads'), N, N],
+    ['View billing & invoices', Y, W('Read-only'), N, N],
+    ['Send invoices / collect payments', Y, N, N, N],
+    ['Chat with client on portal', Y, Y, Y, N],
+    ['Manage team & assign roles', Y, N, N, N],
+    ['View audit log', 'All', 'All', W('Own only'), W('Own only')],
+    ['Use AI Agent (full)', Y, Y, W('Read-only'), N],
+    ['Export client data', Y, W('With approval'), N, N]
+  ];
+  function count(r) { return D.TEAM.filter(function (m) { return m.role === r; }).length; }
+  function loadCol(n) { return n >= 85 ? '#dc2626' : n >= 70 ? '#d97706' : '#16a34a'; }
+
+  el.innerHTML = '<div class="page-h"><div><h1>Team & roles</h1><div class="sub">' + D.TEAM.length + ' members · 4 roles · ICAI-aligned access controls</div></div>' +
+    '<div class="acts"><button class="btn btn-white" id="exp">Export permission matrix</button><button class="btn btn-dark" id="inv">+ Invite member</button></div></div>' +
+    '<div class="grid g-kpi" style="margin-bottom:18px">' +
+    [['Partners', 'Partner', 'Full access · can sign filings'], ['Seniors', 'Senior', 'Reviewer access · can approve'], ['Preparers', 'Preparer', 'Assigned clients only'], ['Interns', 'Intern', 'Supervised uploads']].map(function (x) { return '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + count(x[1]) + '</div><div class="f">' + x[2] + '</div></div>'; }).join('') + '</div>' +
+    '<section class="card" style="margin-bottom:18px"><div class="card-h"><h3>Team members</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Member</th><th>Role</th><th class="hide-m">Clients</th><th>Workload</th><th class="hide-m">Last active</th><th>MFA</th></tr></thead><tbody>' +
+    D.TEAM.map(function (m) {
+      return '<tr><td><div class="who">' + P.av(m) + '<div style="min-width:0"><div class="n">' + esc(m.name) + '</div><div class="s">' + esc(m.email) + ' · ' + esc(m.note) + '</div></div></div></td>' +
+        '<td><span class="badge ' + RB[m.role] + '">' + m.role + '</span></td><td class="hide-m">' + esc(m.clients) + '</td>' +
+        '<td><div class="health" style="min-width:110px"><div class="bar"><i style="width:' + m.load + '%;background:' + loadCol(m.load) + '"></i></div><b style="color:' + loadCol(m.load) + ';width:34px">' + m.load + '%</b></div></td>' +
+        '<td class="hide-m">' + esc(m.active) + '</td><td>' + (m.mfa ? '<span class="badge b-green">On</span>' : '<span class="badge b-red">Off</span>') + '</td></tr>';
+    }).join('') + '</tbody></table></div></section>' +
+    '<div class="grid g-2" style="align-items:start"><section class="card"><div class="card-h"><div><h3>Role permissions</h3><div class="s">What each role can and cannot do</div></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Capability</th><th>Partner</th><th>Senior</th><th>Preparer</th><th>Intern</th></tr></thead><tbody>' +
+    MATRIX.map(function (r) { return '<tr><td>' + r[0] + '</td>' + r.slice(1).map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="card-b"><div class="note">Any filing submitted without a Partner/Senior review is flagged in the audit log and can\'t be marked "Filed" until counter-signed — ICAI\'s 4-eye principle.</div></div></section>' +
+    '<section class="card"><div class="card-h"><h3>Recent access changes</h3></div>' +
+    [['rk', 'Rahul Kannan granted "Preparer" on 4 new clients', 'by S. Krishnan · 3 hr ago'], ['sys', "Vinay's MFA re-enabled after device change", 'by System · Yesterday 18:42'], ['sk', 'Previous intern access revoked (internship ended)', 'by S. Krishnan · 5 days ago'], ['da', 'Deepa Anand promoted to Senior', 'by S. Krishnan · 2 weeks ago']].map(function (x) {
+      return '<div class="row">' + P.av(x[0], 'sm') + '<div class="grow"><div class="t" style="font-weight:400">' + x[1] + '</div><div class="d">' + x[2] + '</div></div></div>';
+    }).join('') + '<div class="card-b"><div class="note warn">Rahul Kannan has MFA turned off. <button class="link" id="mfa">Require MFA</button></div></div></section></div>';
+
+  el.querySelector('#inv').onclick = function () {
+    P.modal({ title: 'Invite team member', body: '<div class="fgrid"><div style="grid-column:1/-1"><label class="flabel">Email</label><input class="input" type="email" placeholder="name@skca.test"></div><div><label class="flabel">Role</label><select class="input"><option>Preparer</option><option>Senior</option><option>Intern</option><option>Partner</option></select></div><div><label class="flabel">Client scope</label><select class="input"><option>Assigned only</option><option>All clients</option></select></div></div>',
+      foot: '<button class="btn btn-white" data-close>Cancel</button><button class="btn btn-dark" data-close onclick="Practice.toast(\'Demo: invitation not sent\', false)">Send invite</button>' });
+  };
+  el.querySelector('#exp').onclick = function () { P.toast('Demo: export is not available in this preview', false); };
+  el.querySelector('#mfa').onclick = function () { this.closest('.note').innerHTML = '✓ MFA will be required at Rahul\'s next sign-in.'; P.toast('MFA requirement set (demo)'); };
+})(Practice);
+</script>
+</body>
+</html>

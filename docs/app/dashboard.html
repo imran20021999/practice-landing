@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="dashboard" data-crumbs="<b>Dashboard</b>">
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, S = P.state, esc = P.esc, ic = P.icon;
+  var el = document.getElementById('content');
+
+  function render() {
+    var upcoming = D.DEADLINES.filter(function (d) { return !d.done && P.days(d.d) <= 18; }).slice(0, 6);
+    var overdueN = S.tasks().filter(function (t) { return S.col(t) !== 'filed' && P.days(t.due) < 0; }).length + 4; // + 4 at other (unlisted) clients
+    var ai = D.AI_SUGGESTIONS.filter(function (a) { return !S.aiDone(a.id); });
+    var health = ['acme', 'vivid', 'karthik', 'shakti', 'coastal'].map(P.client);
+
+    // activity = live events from this browser + seeded log
+    var seeded = [
+      { i: 'check', c: 'c3', t: 'Priya filed GSTR-3B for <b>Vivid Interiors LLP</b>', d: 'ARN AA331126100034T · 8 min ago' },
+      { i: 'file', c: 'c2', t: 'Client (Acme) uploaded 12 purchase invoices to the vault', d: 'Oct 2026 batch · 22 min ago' },
+      { i: 'spark', c: 'ai', t: 'AI Agent drafted 3 follow-up emails for pending docs', d: 'Awaiting your review · 1 hr ago' },
+      { i: 'card', c: 'c5', t: 'You approved payment of ₹1,24,500 TDS challan for <b>Shakti Hotels</b>', d: 'BSR 6390340 · 2 hr ago' },
+      { i: 'plus', c: 'c1', t: 'You granted "Preparer" access to Rahul K.', d: 'Scope: 24 clients · 3 hr ago' }
+    ];
+    var live = S.raw.events.filter(function (e) { return e.forCa; }).map(function (e) { return { i: e.icon || 'file', c: 'c2', t: esc(e.text), d: esc(e.sub || '') + ' · ' + esc(e.at), fresh: true }; });
+    var acts = live.concat(seeded).slice(0, 7);
+
+    var h = new Date().getHours();
+    el.innerHTML =
+      '<div class="page-h"><div><h1>Good ' + (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening') + ', ' + esc(P.user.first) + '</h1>' +
+      '<div class="sub">Saturday, 28 November 2026 · FY 2026–27, Q3</div></div>' +
+      '<div class="acts"><a class="btn btn-white" href="clients.html">' + ic('users', 14) + ' Clients</a><button class="btn btn-dark" id="new-eng">' + ic('plus', 14) + ' New engagement</button></div></div>' +
+
+      '<div class="grid g-kpi" style="margin-bottom:18px">' +
+      '<a class="kpi" href="clients.html"><div class="l">Active clients</div><div class="v">128</div><div class="f"><span class="up">▲ 4</span> this month</div></a>' +
+      '<a class="kpi" href="calendar.html"><div class="l">Due this week</div><div class="v">47</div><div class="f">GST · TDS · ITR · ROC</div></a>' +
+      '<a class="kpi red" href="engagements.html?f=late"><div class="l">Overdue</div><div class="v">' + overdueN + '</div><div class="f">Needs action today</div></a>' +
+      '<a class="kpi" href="billing.html"><div class="l">Billed (Nov)</div><div class="v">₹8.4L</div><div class="f"><span class="up">▲ 12%</span> vs Oct</div></a></div>' +
+
+      '<div class="grid g-2" style="margin-bottom:18px">' +
+      '<section class="card"><div class="card-h"><div><h3>Upcoming deadlines</h3><div class="s">Next 3 weeks · firm-wide</div></div><a class="link" href="calendar.html" style="font-size:12px">View calendar →</a></div>' +
+      upcoming.map(function (d) {
+        var n = P.days(d.d);
+        return '<a class="row" href="' + (d.client ? 'client.html?id=' + d.client + '&tab=kanban' : 'calendar.html') + '">' + P.dateBox(d.d, n < 0 ? 'red' : n <= 3 ? 'amber' : '') +
+          '<div class="grow"><div class="t">' + P.tag(d.type) + ' ' + esc(d.t) + '</div><div class="d">' + esc(d.who) + '</div></div>' + P.dueBadge(d.d) + '</a>';
+      }).join('') + '</section>' +
+
+      '<section class="card ai-card"><div class="card-h"><div style="display:flex;align-items:center;gap:10px"><span class="av ai sm">✦</span><div><h3>AI Agent</h3><div class="s" style="color:#a5b4fc"><span class="pulse"></span> Monitoring your practice</div></div></div></div>' +
+      (ai.length ? ai.map(function (a) {
+        return '<div class="ai-item">' + esc(a.text) + '<div class="acts">' +
+          (a.href ? '<a class="btn btn-white sm" href="' + a.href + '">' + esc(a.btn) + '</a>' : '<button class="btn btn-white sm" data-ai="' + a.id + '">' + esc(a.btn) + '</button>') +
+          '<button class="btn btn-ghost sm" data-dismiss="' + a.id + '">Dismiss</button></div></div>';
+      }).join('') : '<div class="ai-item">All caught up — nothing needs your attention right now.</div>') + '</section></div>' +
+
+      '<div class="grid g-2e">' +
+      '<section class="card"><div class="card-h"><h3>Client health</h3><a class="link" href="clients.html" style="font-size:12px">All clients →</a></div>' +
+      health.map(function (c) {
+        var open = S.openRequests(c.id).length;
+        var note = c.id === 'acme' ? (open ? open + ' doc' + (open > 1 ? 's' : '') + ' pending · GSTR-3B overdue' : 'Docs received · GSTR-3B ready to prepare') : c.note;
+        return '<a class="row" href="client.html?id=' + c.id + '">' + P.av(c) + '<div class="grow"><div class="t">' + esc(c.name) + '</div><div class="d">' + esc(note) + '</div></div>' + P.healthBar(c.id === 'acme' && !open ? 68 : c.health) + '</a>';
+      }).join('') + '</section>' +
+      '<section class="card" id="activity"><div class="card-h"><h3>Recent activity</h3><a class="link" href="audit.html" style="font-size:12px">Audit log →</a></div>' +
+      acts.map(function (a) {
+        return '<div class="row"' + (a.fresh ? ' style="background:#f5f7ff"' : '') + '><span class="av sm ' + a.c + '">' + ic(a.i, 12, 2.4) + '</span><div class="grow"><div class="t" style="font-weight:400">' + a.t + (a.fresh ? ' <span class="badge b-indigo">New</span>' : '') + '</div><div class="d">' + a.d + '</div></div></div>';
+      }).join('') + '</section></div>';
+
+    el.querySelectorAll('[data-dismiss]').forEach(function (b) { b.onclick = function () { S.setAiDone(b.dataset.dismiss); render(); P.toast('Suggestion dismissed'); }; });
+    el.querySelectorAll('[data-ai]').forEach(function (b) { b.onclick = function () { (b.dataset.ai === 'ai1' ? drafts : rebalance)(); }; });
+    el.querySelector('#new-eng').onclick = newEngagement;
+    S.raw.events.forEach(function (e) { e.seen = true; }); S.save();
+  }
+
+  function drafts() {
+    var list = [['karthik', 'Capital gains statement and rent receipts for your Q3 advance tax estimate'], ['nilgiri', 'November export invoices for GSTR-1'], ['rajan', 'November closing stock statement for GSTR-3B']];
+    P.modal({
+      title: 'Review drafted follow-ups (3)', wide: true,
+      body: list.map(function (x, i) {
+        var c = P.client(x[0]);
+        return '<div class="card" style="margin-bottom:12px"><div class="card-h"><div class="who">' + P.av(c, 'sm') + '<div><div class="n">To: ' + esc(c.contact) + '</div><div class="s">' + esc(c.name) + ' · via WhatsApp + email</div></div></div><label class="switch"><input type="checkbox" checked data-pick="' + i + '"><span></span></label></div>' +
+          '<div class="card-b"><textarea class="input" rows="3">Hi ' + esc(c.contact.split(' ')[0]) + ', a quick reminder from S. Krishnan & Co. — we still need the ' + esc(x[1]) + '. You can upload it in your client portal or reply to this message with the file. Thank you!</textarea></div></div>';
+      }).join(''),
+      foot: '<button class="btn btn-white" data-close>Cancel</button><button class="btn btn-dark" id="send-drafts">Approve & send</button>',
+      onOpen: function (m, close) {
+        m.querySelector('#send-drafts').onclick = function () {
+          var n = m.querySelectorAll('[data-pick]:checked').length;
+          S.setAiDone('ai1'); S.event({ forCa: true, icon: 'spark', text: 'You approved ' + n + ' AI-drafted follow-ups', sub: 'Queued for WhatsApp + email (demo)' });
+          close(); render(); P.toast(n + ' follow-up' + (n === 1 ? '' : 's') + ' approved · demo only, nothing was sent');
+        };
+      }
+    });
+  }
+  function rebalance() {
+    P.modal({
+      title: 'Rebalance workload',
+      body: '<div class="note" style="margin-bottom:14px">Rahul is at 88% of target; Deepa is at 55%. Moving these 4 GSTR-1 (Nov) filings evens the week out.</div>' +
+        ['Sundaram Auto Components', 'Lakshmi Pharma Distributors', 'Annapoorna Foods', 'Rajan & Sons Jewellers'].map(function (n) { return '<div class="row" style="padding:10px 0">' + P.tag('GST') + '<div class="grow"><div class="t">GSTR-1 · Nov 2026 · ' + n + '</div><div class="d">Rahul K. → Deepa A.</div></div></div>'; }).join(''),
+      foot: '<button class="btn btn-white" data-close>Cancel</button><button class="btn btn-dark" id="ok">Reassign 4 filings</button>',
+      onOpen: function (m, close) { m.querySelector('#ok').onclick = function () { S.setAiDone('ai3'); S.event({ forCa: true, icon: 'users', text: 'You moved 4 GSTR-1 filings from Rahul to Deepa', sub: 'Workload rebalanced' }); close(); render(); P.toast('4 filings reassigned to Deepa'); }; }
+    });
+  }
+  function newEngagement() {
+    P.modal({
+      title: 'New engagement',
+      body: '<div class="fgrid"><div style="grid-column:1/-1"><label class="flabel" for="ne-c">Client</label><select class="input" id="ne-c">' + D.CLIENTS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
+        '<div><label class="flabel" for="ne-t">Type</label><select class="input" id="ne-t"><option>GST</option><option>TDS</option><option>ITR</option><option>ROC</option><option>AUDIT</option></select></div>' +
+        '<div><label class="flabel" for="ne-d">Due date</label><input class="input" id="ne-d" type="date" value="2026-12-20"></div>' +
+        '<div style="grid-column:1/-1"><label class="flabel" for="ne-n">Engagement</label><input class="input" id="ne-n" placeholder="e.g. GSTR-9 · FY 2025–26"></div></div>',
+      foot: '<button class="btn btn-white" data-close>Cancel</button><button class="btn btn-dark" id="ok">Create</button>',
+      onOpen: function (m, close) {
+        m.querySelector('#ok').onclick = function () {
+          var n = m.querySelector('#ne-n'); if (!n.value.trim()) { n.focus(); n.style.borderColor = '#dc2626'; return; }
+          var c = P.client(m.querySelector('#ne-c').value);
+          S.addTask({ client: c.id, type: m.querySelector('#ne-t').value, t: n.value.trim(), due: m.querySelector('#ne-d').value || '2026-12-20', col: 'backlog', who: 'sk' });
+          S.event({ forCa: true, icon: 'plus', text: 'New engagement: ' + n.value.trim() + ' · ' + c.name, sub: 'Added to backlog' });
+          close(); render(); P.toast('Engagement created for ' + c.name);
+        };
+      }
+    });
+  }
+  render();
+})(Practice);
+</script>
+</body>
+</html>

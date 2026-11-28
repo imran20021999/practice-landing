@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engagements — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="engagements" data-crumbs="<b>Engagements</b>">
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, S = P.state, esc = P.esc;
+  var el = document.getElementById('content');
+  var type = P.qs('type') || 'all', who = 'all', late = P.qs('f') === 'late';
+
+  el.innerHTML = '<div class="page-h"><div><h1>Engagements</h1><div class="sub">Every open filing across clients · drag cards between columns (or use ‹ › on mobile)</div></div></div>' +
+    '<div class="toolbar">' + ['all', 'GST', 'TDS', 'ITR', 'ROC', 'AUDIT', 'ADV'].map(function (t) { return '<button class="chip" data-type="' + t + '">' + (t === 'all' ? 'All types' : t === 'ADV' ? 'Advance tax' : t) + '</button>'; }).join('') +
+    '<button class="chip" id="late">⚠ Overdue only</button>' +
+    '<select class="input" id="who" style="width:auto;margin-left:auto" aria-label="Assignee"><option value="all">Everyone</option>' + D.TEAM.map(function (m) { return '<option value="' + m.id + '">' + esc(m.short) + '</option>'; }).join('') + '</select></div><div id="board"></div>';
+
+  function list() {
+    return S.tasks().filter(function (t) {
+      return (type === 'all' || t.type === type) && (who === 'all' || t.who === who) && (!late || (S.col(t) !== 'filed' && P.days(t.due) < 0));
+    });
+  }
+  var board = P.kanban(el.querySelector('#board'), list(), { showClient: true, onChange: function () { board.redraw(list()); } });
+  function sync() {
+    el.querySelectorAll('[data-type]').forEach(function (b) { b.classList.toggle('on', b.dataset.type === type); });
+    el.querySelector('#late').classList.toggle('on', late);
+    board.redraw(list());
+  }
+  el.querySelectorAll('[data-type]').forEach(function (b) { b.onclick = function () { type = b.dataset.type; sync(); }; });
+  el.querySelector('#late').onclick = function () { late = !late; sync(); };
+  el.querySelector('#who').onchange = function () { who = this.value; sync(); };
+  sync();
+})(Practice);
+</script>
+</body>
+</html>

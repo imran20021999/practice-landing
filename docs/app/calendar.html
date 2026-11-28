@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compliance Calendar — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="calendar" data-crumbs="<b>Compliance Calendar</b>">
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, esc = P.esc;
+  var el = document.getElementById('content');
+  var y = 2026, m = 10, types = { GST: 1, TDS: 1, ITR: 1, ROC: 1, ADV: 1 };
+  var NAMES = { GST: 'GST', TDS: 'TDS / TCS', ITR: 'Income tax', ROC: 'ROC / MCA', ADV: 'Advance tax' };
+
+  function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function draw() {
+    var first = new Date(y, m, 1), start = new Date(y, m, 1 - ((first.getDay() + 6) % 7));
+    var evs = D.DEADLINES.filter(function (d) { return types[d.type]; });
+    var cells = '';
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start); d.setDate(start.getDate() + i);
+      var k = key(d), list = evs.filter(function (e) { return e.d === k; });
+      if (i >= 35 && d.getMonth() !== m) break;
+      cells += '<div class="day' + (d.getMonth() !== m ? ' out' : '') + (k === key(D.TODAY) ? ' today' : '') + '"><div class="num">' + d.getDate() + '</div>' +
+        list.map(function (e) { var c = P.EVCOL[e.type]; return '<div class="ev" style="background:' + (e.done ? '#f1f5f9' : e.overdue ? '#fef2f2' : c[0]) + ';color:' + (e.done ? '#94a3b8' : e.overdue ? '#b91c1c' : c[1]) + (e.done ? ';text-decoration:line-through' : '') + '" title="' + esc(e.t + ' — ' + e.who) + '" data-e="' + D.DEADLINES.indexOf(e) + '">' + esc(e.t) + '</div>'; }).join('') + '</div>';
+    }
+    var month = evs.filter(function (e) { var p = P.parse(e.d); return p.getMonth() === m && p.getFullYear() === y; });
+    el.innerHTML = '<div class="page-h"><div><h1>Compliance calendar</h1><div class="sub">Statutory due dates mapped across all 128 clients by entity type and registrations</div></div>' +
+      '<div class="acts"><button class="btn btn-white" id="prev" aria-label="Previous month">‹</button><button class="btn btn-white" id="tod">Today</button><button class="btn btn-white" id="next" aria-label="Next month">›</button></div></div>' +
+      '<div class="toolbar"><b style="font-size:16px;margin-right:8px">' + first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) + '</b>' +
+      Object.keys(NAMES).map(function (t) { var c = P.EVCOL[t]; return '<button class="chip' + (types[t] ? ' on' : '') + '" data-t="' + t + '" style="' + (types[t] ? 'background:' + c[0] + ';color:' + c[1] + ';border-color:' + c[0] : '') + '">' + NAMES[t] + '</button>'; }).join('') + '</div>' +
+      '<section class="card cal-wrap"><div class="cal">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('') + cells + '</div>' +
+      '<div class="cal-list">' + (month.length ? month.map(function (e) { var n = P.days(e.d); return '<div class="row" data-e="' + D.DEADLINES.indexOf(e) + '">' + P.dateBox(e.d, e.overdue ? 'red' : '') + '<div class="grow"><div class="t">' + P.tag(e.type) + ' ' + esc(e.t) + '</div><div class="d">' + esc(e.who) + '</div></div>' + P.dueBadge(e.d, e.done) + '</div>'; }).join('') : '<div class="empty">No deadlines this month for the selected types.</div>') + '</div></section>';
+    el.querySelector('#prev').onclick = function () { m--; if (m < 0) { m = 11; y--; } draw(); };
+    el.querySelector('#next').onclick = function () { m++; if (m > 11) { m = 0; y++; } draw(); };
+    el.querySelector('#tod').onclick = function () { y = 2026; m = 10; draw(); };
+    el.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { types[b.dataset.t] = !types[b.dataset.t]; draw(); }; });
+    el.querySelectorAll('[data-e]').forEach(function (x) { x.style.cursor = 'pointer'; x.onclick = function () { detail(D.DEADLINES[+x.dataset.e]); }; });
+  }
+  function detail(e) {
+    P.modal({ title: e.t, body: '<div style="display:flex;gap:14px;align-items:center">' + P.dateBox(e.d, e.overdue ? 'red' : '') + '<div><div>' + P.tag(e.type) + ' ' + P.dueBadge(e.d, e.done) + '</div><div class="muted" style="margin-top:6px;font-size:13px">' + esc(e.who) + '</div></div></div>' +
+      '<div class="note" style="margin-top:16px">Due ' + P.fmt(e.d, true) + '. ' + (e.done ? 'Completed for all mapped clients.' : e.overdue ? 'Late — interest and late fee apply until filed.' : 'Assignees get reminders 7, 3 and 1 day before the due date.') + '</div>',
+      foot: (e.client ? '<a class="btn btn-dark" href="client.html?id=' + e.client + '&tab=kanban">Open client</a>' : '<a class="btn btn-dark" href="engagements.html?type=' + e.type + '">View engagements</a>') });
+  }
+  draw();
+})(Practice);
+</script>
+</body>
+</html>

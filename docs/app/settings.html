@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="settings" data-crumbs="<b>Settings</b>">
+<main class="content" id="content" style="max-width:920px"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var esc = P.esc, u = P.user;
+  var el = document.getElementById('content');
+  function tog(label, sub, on) { return '<div class="row" style="padding:12px 0"><div class="grow"><div class="t">' + label + '</div><div class="d">' + sub + '</div></div><label class="switch"><input type="checkbox"' + (on ? ' checked' : '') + ' aria-label="' + esc(label) + '"><span></span></label></div>'; }
+
+  el.innerHTML = '<div class="page-h"><div><h1>Settings</h1><div class="sub">Firm profile, notifications and security</div></div></div><div class="stack">' +
+    '<section class="card"><div class="card-h"><h3>Firm profile</h3></div><div class="card-b"><div class="fgrid">' +
+    '<div style="grid-column:1/-1"><label class="flabel">Firm name</label><input class="input" value="' + esc(u.firm) + '"></div>' +
+    '<div><label class="flabel">ICAI firm reg. no.</label><input class="input mono" value="008441S"></div><div><label class="flabel">Firm PAN</label><input class="input mono" value="AAAFS1234K"></div>' +
+    '<div><label class="flabel">GSTIN</label><input class="input mono" value="33AAAFS1234K1ZC"></div><div><label class="flabel">City</label><input class="input" value="Chennai"></div>' +
+    '</div><div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn btn-dark" id="save">Save changes</button></div></div></section>' +
+    '<section class="card"><div class="card-h"><h3>Your account</h3></div><div class="card-b"><div class="who">' + '<span class="av c5 lg">' + u.initials + '</span><div><div class="n" style="font-size:14px">' + esc(u.name) + '</div><div class="s">' + esc(u.email) + ' · ' + esc(u.title) + '</div></div></div>' +
+    tog('Two-factor authentication', 'Authenticator app · required for Partners', true) + tog('Sign out other devices after 30 days', 'Applies to all team members', true) + '</div></section>' +
+    '<section class="card"><div class="card-h"><h3>Notifications</h3></div><div class="card-b" style="padding-top:4px;padding-bottom:4px">' +
+    tog('Daily digest at 8:00 AM', 'Deadlines, overdue items and AI suggestions', true) + tog('Client uploads', 'When a client uploads a requested document', true) + tog('WhatsApp alerts for overdue filings', 'Sent to partners only', false) + '</div></section>' +
+    '<section class="card"><div class="card-h"><h3>Demo workspace</h3></div><div class="card-b"><p class="muted" style="margin:0 0 12px;font-size:13px">Uploads, messages, payments and board moves you make in this demo are saved only in this browser. Reset to start fresh.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-white" id="reset">Reset demo data</button><button class="btn btn-white" id="out">Sign out</button></div></div></section></div>';
+
+  el.querySelector('#save').onclick = function () { P.toast('Saved (demo — this browser only)'); };
+  el.querySelectorAll('.switch input').forEach(function (i) { i.onchange = function () { P.toast((i.checked ? 'Turned on: ' : 'Turned off: ') + i.getAttribute('aria-label')); }; });
+  el.querySelector('#reset').onclick = function () {
+    P.modal({ title: 'Reset demo data?', body: '<p style="margin:0;font-size:13.5px">This clears uploads, messages, payments, board moves and activity created in this browser — for both the CA and client demo accounts. The sample data stays.</p>',
+      foot: '<button class="btn btn-white" data-close>Cancel</button><button class="btn btn-dark" id="ok">Reset</button>',
+      onOpen: function (m, close) { m.querySelector('#ok').onclick = function () { P.state.reset(); close(); P.toast('Demo data reset'); }; } });
+  };
+  el.querySelector('#out').onclick = function () { P.auth.logout(); location.href = P.auth.loginUrl('ca'); };
+})(Practice);
+</script>
+</body>
+</html>

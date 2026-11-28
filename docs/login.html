@@ -177,18 +177,19 @@
         <div><div class="t">MFA required for Partners</div><div class="d">After password, verify via Authenticator app or SMS OTP</div></div>
       </div>
 
-      <div class="back"><a href="index.html" class="link">← Back to home</a></div>
+      <div class="back">Client looking for your portal? <a href="portal/login.html" class="link">Client sign-in →</a></div>
+      <div class="back" style="margin-top:10px"><a href="index.html" class="link">← Back to home</a></div>
     </div>
   </section>
 </div>
 
+<script src="assets/app.js"></script>
 <script>
-(function () {
-  // ---- CONFIG: set these to your backend to make sign-in live.
-  // LOGIN_ENDPOINT receives POST {email, password, remember} as JSON and should return 2xx on success.
-  // APP_URL is where a signed-in user is sent afterwards.
-  var LOGIN_ENDPOINT = '';
-  var APP_URL = '';
+(function (P) {
+  // Demo sign-in: checked in the browser against the demo accounts in assets/app.js.
+  // For a real backend, replace P.auth.login() below with a POST to your API.
+  var A = P.auth;
+  var me = A.user(); if (me) { location.replace(A.home(me)); return; }
 
   var form = document.getElementById('login');
   var notice = document.getElementById('notice');
@@ -196,7 +197,7 @@
   var pw = document.getElementById('password');
 
   function say(msg) { notice.textContent = msg; notice.classList.add('show'); }
-  var NOT_LIVE = "Sign-in isn't live yet. Accounts will open here once the Practice app launches — new firms can register now.";
+  function next() { var n = new URLSearchParams(location.search).get('next'); return n && /^app\/[\w-]+\.html$/.test(n) ? P.BASE + n : null; }
 
   function check(el) {
     var bad = !el.checkValidity();
@@ -212,18 +213,16 @@
     e.preventDefault();
     var ok = check(email) & check(pw);
     if (!ok) { (email.classList.contains('invalid') ? email : pw).focus(); return; }
-    if (!LOGIN_ENDPOINT) return say(NOT_LIVE);
     var btn = form.querySelector('[type=submit]');
     btn.disabled = true; btn.textContent = 'Signing in…';
-    fetch(LOGIN_ENDPOINT, {
-      method: 'POST', credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.value, password: pw.value, remember: form.remember.checked })
-    }).then(function (r) {
-      if (!r.ok) throw r;
-      location.href = APP_URL || 'index.html';
+    A.login(email.value, pw.value, form.remember.checked).then(function (acc) {
+      if (!acc) {
+        say('That email and password don’t match. Try again or reset your password.');
+        btn.disabled = false; btn.textContent = 'Sign in'; pw.select(); return;
+      }
+      location.href = acc.role === 'ca' ? (next() || A.home(acc)) : A.home(acc);
     }).catch(function () {
-      say('That email and password don’t match. Try again or reset your password.');
+      say('Sign-in needs a secure (https) connection.');
       btn.disabled = false; btn.textContent = 'Sign in';
     });
   });
@@ -236,15 +235,14 @@
   });
 
   document.getElementById('forgot').addEventListener('click', function () {
-    if (!LOGIN_ENDPOINT) return say(NOT_LIVE);
-    say('Enter your work email above, and we’ll send a reset link once password reset is connected.');
+    say('Password reset isn’t available in the demo. Ask the workspace owner for the demo login.');
     email.focus();
   });
 
   document.querySelectorAll('[data-sso]').forEach(function (b) {
     b.addEventListener('click', function () { say('Sign in with ' + b.dataset.sso + ' is coming soon. Please use your email and password.'); });
   });
-})();
+})(Practice);
 </script>
 </body>
 </html>

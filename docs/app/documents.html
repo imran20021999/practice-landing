@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Vault — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="documents" data-crumbs="<b>Document Vault</b>">
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, S = P.state, esc = P.esc, ic = P.icon;
+  var el = document.getElementById('content');
+  var q = '', cid = 'all';
+
+  function draw() {
+    var all = S.docsFor(null);
+    var docs = all.filter(function (d) { return (cid === 'all' || d.client === cid) && (!q || (d.n + ' ' + d.tag + ' ' + P.client(d.client).name).toLowerCase().indexOf(q) >= 0); });
+    var open = D.REQUESTS.filter(function (r) { return !S.isFulfilled(r.id); });
+    el.querySelector('#kp').innerHTML =
+      '<div class="kpi"><div class="l">Documents</div><div class="v">' + (14210 + all.length - D.DOCS.length).toLocaleString('en-IN') + '</div><div class="f">across 128 clients</div></div>' +
+      '<div class="kpi"><div class="l">Received this week</div><div class="v">' + (312 + S.raw.uploads.length) + '</div><div class="f">portal · email · WhatsApp</div></div>' +
+      '<div class="kpi red"><div class="l">Open requests</div><div class="v">' + open.length + '</div><div class="f">' + new Set(open.map(function (r) { return r.client; })).size + ' clients</div></div>' +
+      '<div class="kpi"><div class="l">Auto-tagged by OCR</div><div class="v">94%</div><div class="f">last 30 days</div></div>';
+    el.querySelector('#req').innerHTML = open.length ? open.map(function (r) {
+      var c = P.client(r.client);
+      return '<a class="row" href="client.html?id=' + c.id + '">' + P.av(c, 'sm') + '<div class="grow"><div class="t">' + esc(r.t) + '</div><div class="d">' + esc(c.name) + ' · asked ' + r.asked + '</div></div>' + (r.urgent ? '<span class="badge b-red">Urgent</span>' : '<span class="badge b-amber">Waiting</span>') + '</a>';
+    }).join('') : '<div class="empty">All requested documents received.</div>';
+    el.querySelector('#rows').innerHTML = docs.length ? docs.map(function (d) {
+      var c = P.client(d.client);
+      return '<tr><td><div class="who"><div class="ficon" style="width:30px;height:30px">' + ic('file', 14) + '</div><div style="min-width:0"><div class="n" style="font-weight:500">' + esc(d.n) + (d.fresh ? ' <span class="badge b-indigo">New</span>' : '') + '</div><div class="s"><a class="link" href="client.html?id=' + c.id + '&tab=documents">' + esc(c.name) + '</a></div></div></div></td>' +
+        '<td><span class="badge b-gray">' + esc(d.tag) + '</span></td><td class="hide-m">' + esc(d.by) + '</td><td class="hide-m">' + esc(d.at) + '</td><td class="hide-m">' + esc(d.size) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5"><div class="empty">No documents match.</div></td></tr>';
+  }
+
+  el.innerHTML = '<div class="page-h"><div><h1>Document vault</h1><div class="sub">Every file from every channel — auto-tagged, versioned and linked to the filing it feeds</div></div>' +
+    '<div class="acts"><label class="btn btn-dark" style="cursor:pointer">' + ic('upload', 14) + ' Upload<input type="file" id="up" multiple hidden></label></div></div>' +
+    '<div class="grid g-kpi" id="kp" style="margin-bottom:18px"></div>' +
+    '<div class="grid g-2" style="align-items:start"><section class="card"><div class="card-h"><h3>Recent files</h3></div>' +
+    '<div class="card-b" style="padding-bottom:0"><div class="toolbar"><label class="search">' + ic('search', 15) + '<input id="q" placeholder="Search files, tags, clients" aria-label="Search documents"></label>' +
+    '<select class="input" id="cf" style="width:auto" aria-label="Client"><option value="all">All clients</option>' + D.CLIENTS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div></div>' +
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>File</th><th>Tag</th><th class="hide-m">Source</th><th class="hide-m">Added</th><th class="hide-m">Size</th></tr></thead><tbody id="rows"></tbody></table></div></section>' +
+    '<section class="card"><div class="card-h"><h3>Waiting on clients</h3></div><div id="req"></div></section></div>';
+
+  el.querySelector('#q').oninput = function () { q = this.value.trim().toLowerCase(); draw(); };
+  el.querySelector('#cf').onchange = function () { cid = this.value; draw(); };
+  el.querySelector('#up').onchange = function () {
+    var target = cid === 'all' ? 'acme' : cid;
+    Array.prototype.forEach.call(this.files, function (f) { S.addUpload({ client: target, name: f.name, size: P.fileSize(f.size), tag: 'Uploaded by firm', byName: P.user.name }); });
+    P.toast(this.files.length + ' file(s) filed under ' + P.client(target).name + ' (name only — stored in this browser)'); this.value = ''; draw();
+  };
+  draw();
+})(Practice);
+</script>
+</body>
+</html>

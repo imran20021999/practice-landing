@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client sign in — Your CA Portal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .shell{display:flex;min-height:100vh}
+  .welcome{width:46%;background:linear-gradient(170deg,#eef2ff 0%,#faf5ff 55%,#fef3c7 110%);padding:48px 56px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:12px;width:max-content}
+  .mark{width:38px;height:38px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px}
+  .brand .n{font-weight:700;font-size:15px}.brand .s{font-size:11px;color:#64748b}
+  .hello{margin-top:72px;max-width:420px}
+  .kicker{font-size:11px;color:#4338ca;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .hello h1{margin:12px 0 0;font-size:32px;font-weight:600;line-height:1.2}
+  .hello p{color:#475569;font-size:14px;line-height:1.6;margin:14px 0 0}
+  .preview{margin-top:42px;background:#fff;border-radius:16px;padding:6px 20px;box-shadow:0 8px 24px rgba(15,23,42,.06);max-width:380px}
+  .pv{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f1f5f9}.pv:last-child{border-bottom:0}
+  .pv .ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pv .t{font-size:12px;font-weight:600}.pv .d{font-size:10.5px;color:#64748b}
+  .foot{margin-top:auto;padding-top:40px;font-size:11px;color:#94a3b8}
+
+  .side{flex:1;display:flex;align-items:center;justify-content:center;padding:48px}
+  .box{width:100%;max-width:400px}
+  h2{margin:0;font-size:24px;font-weight:600}
+  .sub{color:#64748b;font-size:13.5px;margin-top:6px}
+  .tabs{display:flex;margin-top:26px;border-bottom:1px solid #e2e8f0}
+  .tab{flex:1;padding:12px;text-align:center;font-size:13px;font-weight:500;color:#64748b;cursor:pointer;border:0;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit}
+  .tab.on{color:#0f172a;border-bottom-color:#4f46e5;font-weight:600}
+  .lbl{font-size:11px;font-weight:600;color:#475569;letter-spacing:.04em;text-transform:uppercase;display:block;margin:22px 0 6px}
+  .input{width:100%;padding:12px 14px;border:1px solid #e2e8f0;border-radius:10px;font-size:15px;font-family:inherit;color:#0f172a;background:#fff;transition:border-color .15s,box-shadow .15s}
+  .input:focus,.otp:focus{border-color:#4f46e5;outline:none;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .input.bad{border-color:#dc2626}
+  .phone{display:flex;gap:8px}.phone .cc{width:92px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;color:#334155;background:#f8fafc}
+  .phone .input{font-family:'JetBrains Mono',monospace;letter-spacing:.05em}
+  .hint{font-size:11.5px;color:#64748b;margin-top:6px}
+  .otp-panel{margin-top:20px;padding:18px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:11px}
+  .sent{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#475569}
+  .sent .ok{width:22px;height:22px;border-radius:50%;background:#dcfce7;color:#166534;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+  .sent button{margin-left:auto;background:none;border:0;color:#4338ca;font:500 11.5px Inter,sans-serif;cursor:pointer;padding:0}
+  .sent button:disabled{color:#94a3b8;cursor:default}
+  .otps{display:flex;gap:8px;justify-content:space-between}
+  .otp{width:100%;max-width:52px;height:56px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-size:22px;font-family:'JetBrains Mono',monospace;font-weight:600;color:#0f172a;background:#fff;padding:0}
+  .btn{width:100%;padding:13px;background:#4f46e5;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:20px;transition:background .15s}
+  .btn:hover{background:#4338ca}.btn:disabled{opacity:.6;cursor:default}
+  .msg{display:none;margin-top:14px;padding:11px 13px;border-radius:9px;font-size:12.5px;line-height:1.5}
+  .msg.show{display:block}.msg.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.msg.info{background:#eef2ff;color:#3730a3;border:1px solid #e0e7ff}
+  .trust{margin-top:28px;display:flex;flex-direction:column;gap:12px}
+  .tr{display:flex;align-items:flex-start;gap:10px}
+  .tr .ic{width:28px;height:28px;border-radius:50%;background:#eef2ff;color:#4338ca;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tr .t{font-size:12.5px;font-weight:600}.tr .d{font-size:11.5px;color:#64748b}
+  .alt{margin-top:28px;text-align:center;font-size:12px;color:#94a3b8}
+  .alt a{color:#4338ca;font-weight:500}
+  [hidden]{display:none !important}
+  @media (max-width:860px){
+    .shell{flex-direction:column}
+    .welcome{width:auto;padding:18px 20px}
+    .hello,.preview,.foot{display:none}
+    .side{padding:28px 20px 48px;align-items:flex-start}
+    .box{margin:0 auto}
+    .input{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="welcome">
+    <a class="brand" href="../index.html"><div class="mark">CA</div><div><div class="n">Your CA Portal</div><div class="s">S. Krishnan &amp; Co.</div></div></a>
+    <div class="hello"><div class="kicker">For clients</div><h1>Never miss a GST deadline again.</h1>
+      <p>Upload documents from your phone, pay invoices in one tap, and see your filings as they happen. Your CA handles the rest.</p></div>
+    <div class="preview">
+      <div class="pv"><div class="ic" style="background:#dcfce7;color:#166534"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div><div><div class="t">GSTR-1 · Oct 2026</div><div class="d">Filed by CA Priya · ARN AA331126100011R</div></div></div>
+      <div class="pv"><div class="ic" style="background:#fef2f2;color:#dc2626">↑</div><div style="flex:1"><div class="t">2 documents needed</div><div class="d">Bank statement, purchase register — Oct</div></div></div>
+      <div class="pv"><div class="ic" style="background:#fef3c7;color:#92400e"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div><div class="t">Invoice ₹18,500 · due 10 Dec</div><div class="d">UPI · Card · NetBanking</div></div></div>
+    </div>
+    <div class="foot">Protected by S. Krishnan &amp; Co. · DPDP-compliant</div>
+  </section>
+
+  <section class="side"><div class="box">
+    <h2>Sign in</h2>
+    <div class="sub">We'll send a code to verify it's you. No password to remember.</div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" aria-selected="true" data-tab="otp">Mobile OTP</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="email">Email &amp; password</button>
+    </div>
+
+    <form id="f-otp" novalidate>
+      <label class="lbl" for="mobile">Mobile number</label>
+      <div class="phone"><div class="cc">🇮🇳 +91</div><input class="input" id="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98xxx xxxxx" maxlength="12"></div>
+      <div class="hint">The number your CA has on file for you.</div>
+      <div class="otp-panel" id="otp-panel" hidden>
+        <div class="sent"><div class="ok">✓</div><div>Code sent to <b id="masked"></b></div><button type="button" id="resend" disabled>Resend in 0:30</button></div>
+        <div class="otps" id="otps">
+          <input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 2"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 3"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 4"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 5"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+        </div>
+        <div class="hint" style="margin-top:10px">Demo: no SMS is sent — enter the demo OTP you were given.</div>
+      </div>
+      <button class="btn" id="otp-btn">Send code</button>
+    </form>
+
+    <form id="f-email" novalidate hidden>
+      <label class="lbl" for="em">Email</label>
+      <input class="input" id="em" type="email" autocomplete="username" placeholder="you@company.in">
+      <label class="lbl" for="pw">Password</label>
+      <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="Your password">
+      <button class="btn">Sign in</button>
+    </form>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="trust">
+      <div class="tr"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div><div class="t">Your data stays with your CA</div><div class="d">Encrypted uploads · 7-year audit trail</div></div></div>
+      <div class="tr"><div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></div><div><div class="t">No login? Ask your CA to invite you</div><div class="d">You must be added before you can sign in</div></div></div>
+    </div>
+    <div class="alt">Are you a Chartered Accountant? <a href="../login.html">CA sign-in →</a></div>
+  </div></section>
+</div>
+
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  var A = P.auth;
+  var me = A.user(); if (me) { location.replace(A.home(me)); return; }
+  var msg = document.getElementById('msg');
+  function say(t, kind) { msg.textContent = t; msg.className = 'msg show ' + (kind || 'err'); }
+  function hush() { msg.className = 'msg'; }
+  function next() { var n = new URLSearchParams(location.search).get('next'); return n && /^portal\/[\w-]+\.html$/.test(n) ? P.BASE + n : null; }
+  function go(acc) { location.href = acc.role === 'client' ? (next() || A.home(acc)) : A.home(acc); }
+
+  document.querySelectorAll('[data-tab]').forEach(function (t) {
+    t.onclick = function () {
+      document.querySelectorAll('[data-tab]').forEach(function (x) { var on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+      document.getElementById('f-otp').hidden = t.dataset.tab !== 'otp';
+      document.getElementById('f-email').hidden = t.dataset.tab !== 'email';
+      hush();
+    };
+  });
+
+  // ---- OTP flow
+  var mob = document.getElementById('mobile'), panel = document.getElementById('otp-panel'), btn = document.getElementById('otp-btn');
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.otp')), timer;
+  function code() { return boxes.map(function (b) { return b.value; }).join(''); }
+  function countdown() {
+    var r = document.getElementById('resend'), s = 30; r.disabled = true; clearInterval(timer);
+    timer = setInterval(function () { s--; r.textContent = 'Resend in 0:' + ('0' + s).slice(-2); if (s <= 0) { clearInterval(timer); r.disabled = false; r.textContent = 'Resend code'; } }, 1000);
+  }
+  document.getElementById('resend').onclick = function () { countdown(); say('A new code has been sent (demo — no SMS).', 'info'); };
+  boxes.forEach(function (b, i) {
+    b.addEventListener('input', function () { b.value = b.value.replace(/\D/g, '').slice(0, 1); if (b.value && boxes[i + 1]) boxes[i + 1].focus(); if (code().length === 6) document.getElementById('f-otp').requestSubmit(); });
+    b.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); });
+    b.addEventListener('paste', function (e) { var d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!d) return; e.preventDefault(); d.split('').forEach(function (c, j) { boxes[j].value = c; }); (boxes[d.length] || boxes[5]).focus(); if (d.length === 6) document.getElementById('f-otp').requestSubmit(); });
+  });
+  document.getElementById('f-otp').onsubmit = function (e) {
+    e.preventDefault(); hush();
+    var digits = mob.value.replace(/\D/g, '');
+    if (panel.hidden) {
+      if (digits.length !== 10) { mob.classList.add('bad'); mob.focus(); return say('Enter your 10-digit mobile number.'); }
+      mob.classList.remove('bad');
+      if (!A.findMobile(digits)) return say("We couldn't find a client with that number. Ask your CA to invite you to the portal.");
+      document.getElementById('masked').textContent = '+91 ' + digits.slice(0, 5) + ' ***' + digits.slice(-2);
+      panel.hidden = false; mob.readOnly = true; btn.textContent = 'Verify & sign in'; countdown(); boxes[0].focus();
+      return;
+    }
+    if (code().length !== 6) { return say('Enter the 6-digit code.'); }
+    btn.disabled = true; btn.textContent = 'Verifying…';
+    A.loginOtp(digits, code()).then(function (acc) {
+      if (acc) return go(acc);
+      btn.disabled = false; btn.textContent = 'Verify & sign in'; boxes.forEach(function (b) { b.value = ''; }); boxes[0].focus();
+      say("That code isn't right. Check it and try again.");
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Verify & sign in'; say('Sign-in needs a secure (https) connection.'); });
+  };
+
+  // ---- email flow
+  document.getElementById('f-email').onsubmit = function (e) {
+    e.preventDefault(); hush();
+    var em = document.getElementById('em'), pw = document.getElementById('pw'), b = this.querySelector('.btn');
+    if (!em.value.trim() || !pw.value) return say('Enter your email and password.');
+    b.disabled = true; b.textContent = 'Signing in…';
+    A.login(em.value, pw.value, true).then(function (acc) {
+      if (acc) return go(acc);
+      b.disabled = false; b.textContent = 'Sign in'; say("That email and password don't match.");
+    }).catch(function () { b.disabled = false; b.textContent = 'Sign in'; say('Sign-in needs a secure (https) connection.'); });
+  };
+})(Practice);
+</script>
+</body>
+</html>

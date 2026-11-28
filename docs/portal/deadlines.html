@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deadlines — Your Portal</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body data-area="client" data-page="deadlines" data-crumbs="<b>Deadlines</b>">
+<main class="content" id="content" style="max-width:960px"></main>
+<script src="../assets/app.js"></script>
+<script src="portal.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, S = P.state, esc = P.esc;
+  var el = document.getElementById('content');
+  var confirmed = !!S.raw.reminded.advtax;
+  function draw() {
+    var late = S.openRequests('acme').length ? '<div class="row" style="background:#fef2f2">' + P.dateBox('2026-11-20', 'red') + '<div class="grow"><div class="t">GSTR-3B — October 2026</div><div class="d">Waiting for your bank statement / purchase register · late fee accruing</div></div><a class="btn btn-indigo sm" href="documents.html">Upload</a></div>'
+      : '<div class="row">' + P.dateBox('2026-11-20', 'amber') + '<div class="grow"><div class="t">GSTR-3B — October 2026</div><div class="d">Documents received ✓ · your CA is preparing the return</div></div><span class="badge b-blue">IN PROGRESS</span></div>';
+    el.innerHTML = '<div class="page-h"><div><h1>Deadlines</h1><div class="sub">Your statutory calendar — GST, TDS, income tax and ROC — managed by your CA</div></div></div>' +
+      '<section class="card" style="margin-bottom:18px"><div class="card-h"><h3>Overdue</h3></div>' + late + '</section>' +
+      '<section class="card"><div class="card-h"><h3>Coming up</h3></div>' + D.PORTAL_UPCOMING.map(function (u, i) {
+        var decision = u.st[0] === 'YOUR DECISION';
+        var badge = decision && confirmed ? '<span class="badge b-green">CONFIRMED</span>' : '<span class="badge ' + u.st[1] + '">' + u.st[0] + '</span>';
+        return '<div class="row row-wrap">' + P.dateBox(u.d) + '<div class="grow"><div class="t">' + esc(u.t) + '</div><div class="d">' + esc(u.s) + '</div></div>' + badge +
+          (decision && !confirmed ? '<button class="btn btn-indigo sm" id="conf">Review estimate</button>' : '') + '</div>';
+      }).join('') + '</section>';
+    var c = el.querySelector('#conf'); if (c) c.onclick = function () {
+      P.modal({ title: 'Advance tax — 3rd instalment', body: '<div class="note" style="margin-bottom:14px">By 15 December, 75% of the year\'s estimated tax must be paid. Your CA estimates the balance due for this instalment at <b>₹2,40,000</b>.</div>' +
+        '<table class="tbl"><tbody><tr><td>Estimated tax for FY 2026–27</td><td style="text-align:right"><b>₹16,00,000</b></td></tr><tr><td>75% due by 15 Dec</td><td style="text-align:right">₹12,00,000</td></tr><tr><td>Already paid (Jun + Sep)</td><td style="text-align:right">− ₹9,60,000</td></tr><tr><td><b>Pay by 15 Dec</b></td><td style="text-align:right"><b>₹2,40,000</b></td></tr></tbody></table>',
+        foot: '<a class="btn btn-white" href="messages.html">Ask a question</a><button class="btn btn-indigo" id="ok">Confirm estimate</button>',
+        onOpen: function (m, close) { m.querySelector('#ok').onclick = function () { S.raw.reminded.advtax = true; confirmed = true; S.save(); S.event({ forCa: true, byClient: true, icon: 'check', text: 'Acme confirmed the Q3 advance tax estimate (₹2.4L)', sub: 'via client portal' }); close(); draw(); P.toast('Confirmed — Priya will prepare the challan'); }; } });
+    };
+  }
+  draw();
+})(Practice);
+</script>
+</body>
+</html>

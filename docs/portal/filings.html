@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filings — Your Portal</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body data-area="client" data-page="filings" data-crumbs="<b>Filings</b>">
+<main class="content" id="content" style="max-width:1040px"></main>
+<script src="../assets/app.js"></script>
+<script src="portal.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, esc = P.esc, ic = P.icon;
+  var el = document.getElementById('content');
+  var F = D.FILINGS.filter(function (f) { return f.client === 'acme'; });
+  el.innerHTML = '<div class="page-h"><div><h1>Filings</h1><div class="sub">Returns and payments your CA has filed for Acme Textiles</div></div><div class="acts"><button class="btn btn-white" id="csv">' + ic('download', 14) + ' Download report</button></div></div>' +
+    '<section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Return / payment</th><th>Filed on</th><th class="hide-m">Acknowledgement</th><th>Amount</th><th class="hide-m">Filed by</th><th></th></tr></thead><tbody>' +
+    F.map(function (f, i) {
+      return '<tr><td><div class="who"><span class="av sm c3">' + ic('check', 11, 3) + '</span><b style="font-weight:600">' + esc(f.t) + '</b></div></td><td>' + esc(f.on) + '</td><td class="hide-m mono" style="font-size:11px">' + esc(f.ref) + '</td><td>' + (f.amt ? P.inr(f.amt) : '—') + '</td><td class="hide-m">' + esc(P.member(f.by).short) + '</td><td style="text-align:right"><button class="btn btn-white sm" data-i="' + i + '">View</button></td></tr>';
+    }).join('') + '</tbody></table></div></section>';
+  el.querySelector('#csv').onclick = Portal.report;
+  el.querySelectorAll('[data-i]').forEach(function (b) {
+    b.onclick = function () {
+      var f = F[+b.dataset.i];
+      P.modal({ title: f.t, body: '<table class="tbl"><tbody><tr><td class="muted">Taxpayer</td><td>Acme Textiles Pvt Ltd</td></tr><tr><td class="muted">GSTIN / PAN</td><td class="mono">33AABCA1234L1Z5</td></tr><tr><td class="muted">Filed on</td><td>' + esc(f.on) + '</td></tr><tr><td class="muted">Reference</td><td class="mono">' + esc(f.ref) + '</td></tr>' + (f.amt ? '<tr><td class="muted">Amount</td><td>' + P.inr(f.amt) + '</td></tr>' : '') + '<tr><td class="muted">Prepared & filed by</td><td>' + esc(P.member(f.by).name) + '</td></tr></tbody></table>' +
+        '<p class="subtle" style="font-size:11.5px;margin:12px 0 0">Demo: the official acknowledgement PDF isn\'t included in this preview.</p>', foot: '<button class="btn btn-indigo" data-close>Done</button>' });
+    };
+  });
+})(Practice);
+</script>
+</body>
+</html>

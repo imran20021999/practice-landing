@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="clients" data-crumbs='<a href="clients.html">Clients</a> › <b id="crumb">Client</b>'>
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, S = P.state, esc = P.esc, ic = P.icon;
+  var c = P.client(P.qs('id')) || P.client('acme');
+  document.title = c.name + ' — Practice';
+  var cr = document.getElementById('crumb'); if (cr) cr.textContent = c.name;
+  var el = document.getElementById('content');
+  var tab = P.qs('tab') || 'overview';
+
+  function header() {
+    var open = S.openRequests(c.id).length;
+    var st = c.state === 'ok' ? ['UP TO DATE', 'b-green'] : c.state === 'progress' ? ['IN PROGRESS', 'b-blue'] : open || c.id !== 'acme' ? ['NEEDS ATTENTION', 'b-red'] : ['IN PROGRESS', 'b-blue'];
+    return '<div class="card" style="margin-bottom:18px"><div class="card-b" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">' + P.av(c, 'lg') +
+      '<div style="flex:1;min-width:220px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="margin:0;font-size:21px">' + esc(c.name) + '</h1><span class="badge ' + st[1] + '">' + st[0] + '</span></div>' +
+      '<div class="muted" style="font-size:12.5px;margin-top:6px;display:flex;gap:14px;flex-wrap:wrap">' +
+      '<span>' + esc(c.type) + ' · ' + esc(c.sector) + '</span>' + (c.gstin ? '<span>GSTIN <span class="mono">' + c.gstin + '</span></span>' : '') + '<span>PAN <span class="mono">' + c.pan + '</span></span>' +
+      (c.cin ? '<span class="hide-m">CIN <span class="mono">' + c.cin + '</span></span>' : '') + '<span>Client since ' + c.since + '</span></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (c.id === 'acme' ? '<button class="btn btn-white sm" data-go="messages">' + ic('chat', 13) + ' Message client</button>' : '') +
+      '<button class="btn btn-dark sm" id="req">+ Request document</button></div></div></div>';
+  }
+  var TABS = [['overview', 'Overview'], ['kanban', 'Kanban'], ['documents', 'Documents'], ['filings', 'Filings'], ['messages', 'Messages']];
+  function tabs() {
+    var n = { documents: S.docsFor(c.id).length, filings: D.FILINGS.filter(function (f) { return f.client === c.id; }).length, messages: S.unread(c.id, 'ca') };
+    return '<div class="tabs" role="tablist">' + TABS.map(function (t) {
+      return '<button class="tab' + (t[0] === tab ? ' on' : '') + '" role="tab" aria-selected="' + (t[0] === tab) + '" data-tab="' + t[0] + '">' + t[1] + (n[t[0]] ? '<span class="c">' + (t[0] === 'messages' ? '<span class="badge b-indigo">' + n[t[0]] + ' new</span>' : n[t[0]]) + '</span>' : '') + '</button>';
+    }).join('') + '</div><div id="pane"></div>';
+  }
+
+  function overview(p) {
+    var reqs = D.REQUESTS.filter(function (r) { return r.client === c.id; });
+    var tasks = S.tasks(c.id).filter(function (t) { return S.col(t) !== 'filed'; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+    var inv = D.INVOICES.filter(function (i) { return i.client === c.id; });
+    var unpaid = inv.filter(function (i) { return !S.isPaid(i); });
+    p.innerHTML = '<div class="grid g-2"><div class="stack">' +
+      '<section class="card"><div class="card-h"><h3>Document requests</h3><span class="muted" style="font-size:12px">' + S.openRequests(c.id).length + ' open</span></div>' +
+      (reqs.length ? reqs.map(function (r) {
+        var done = S.isFulfilled(r.id), up = S.raw.uploads.filter(function (u) { return u.req === r.id; })[0];
+        return '<div class="row"><div class="ficon ' + (done ? 'green' : r.urgent ? 'red' : 'amber') + '">' + ic(done ? 'check' : 'file', 16) + '</div><div class="grow"><div class="t">' + esc(r.t) + '</div><div class="d">' + (done ? 'Received ' + esc(up ? up.at : '') + ' via client portal' : esc(r.why) + ' · asked ' + r.asked + ' by ' + esc(P.member(r.by).short)) + '</div></div>' +
+          (done ? '<span class="badge b-green">Received</span>' : '<button class="btn btn-white sm" data-remind="' + r.id + '">' + (S.raw.reminded[r.id] ? 'Reminded ✓' : 'Remind') + '</button>') + '</div>';
+      }).join('') : '<div class="empty">No open requests.</div>') + '</section>' +
+      '<section class="card"><div class="card-h"><h3>Open engagements</h3><button class="link" data-go="kanban" style="font-size:12px">Open kanban →</button></div>' +
+      (tasks.length ? tasks.map(function (t) { return '<div class="row">' + P.dateBox(t.due, P.days(t.due) < 0 ? 'red' : '') + '<div class="grow"><div class="t">' + P.tag(t.type) + ' ' + esc(t.t) + '</div><div class="d">' + D.COLS.filter(function (x) { return x.id === S.col(t); })[0].n + ' · ' + esc(P.member(t.who).short) + '</div></div>' + P.dueBadge(t.due) + '</div>'; }).join('') : '<div class="empty">Nothing open.</div>') + '</section></div>' +
+      '<div class="stack"><section class="card"><div class="card-h"><h3>Client details</h3></div><div class="card-b" style="font-size:13px;display:grid;gap:10px">' +
+      '<div><div class="muted" style="font-size:11px">PRIMARY CONTACT</div>' + esc(c.contact) + '</div><div><div class="muted" style="font-size:11px">CITY</div>' + esc(c.city) + '</div>' +
+      '<div><div class="muted" style="font-size:11px">SERVICES</div>' + c.services.map(function (s) { return P.tag(s === 'Advance tax' ? 'ADV' : s.toUpperCase()); }).join(' ') + '</div>' +
+      '<div><div class="muted" style="font-size:11px">ENGAGEMENT OWNER</div><div class="who" style="margin-top:4px">' + P.av(c.owner, 'sm') + esc(P.member(c.owner).name) + '</div></div>' +
+      '<div><div class="muted" style="font-size:11px">MONTHLY FEE</div>' + P.inr(c.fee) + '</div></div></section>' +
+      '<section class="card"><div class="card-h"><h3>Billing</h3><a class="link" href="billing.html" style="font-size:12px">All invoices →</a></div>' +
+      (inv.length ? inv.slice(0, 3).map(function (i) { var paid = S.isPaid(i); return '<div class="row"><div class="grow"><div class="t">' + P.inr(i.amt) + ' · ' + esc(i.period) + '</div><div class="d mono">' + i.id + '</div></div><span class="badge ' + (paid ? 'b-green">Paid' : P.days(i.due) < 0 ? 'b-red">Overdue' : 'b-amber">Due ' + P.fmt(i.due)) + '</span></div>'; }).join('') : '<div class="empty">No invoices yet.</div>') +
+      (unpaid.length ? '' : '') + '</section>' +
+      (c.id === 'acme' ? '<section class="card ai-card"><div class="ai-item">✦ <b>AI Agent:</b> Acme\'s October ITC claim of ₹48,320 isn\'t reflecting in GSTR-2B (Shree Suppliers). Suggested action: raise a vendor follow-up for the missing invoices.<div class="acts"><button class="btn btn-white sm" id="draft">Draft email</button></div></div></section>' : '') +
+      '</div></div>';
+    p.querySelectorAll('[data-remind]').forEach(function (b) { b.onclick = function () { S.raw.reminded[b.dataset.remind] = true; S.save(); b.textContent = 'Reminded ✓'; P.toast('Reminder queued to ' + c.contact + ' (demo)'); }; });
+    var dr = p.querySelector('#draft'); if (dr) dr.onclick = function () {
+      P.modal({ title: 'Draft: vendor follow-up', body: '<label class="flabel">To</label><input class="input" value="accounts@shreesuppliers.test" style="margin-bottom:12px"><label class="flabel">Message</label><textarea class="input" rows="6">Dear Shree Suppliers team,\n\nOur client Acme Textiles Pvt Ltd (GSTIN 33AABCA1234L1Z5) has invoices from you for October 2026 totalling ₹48,320 in GST that are not yet reflecting in their GSTR-2B. Could you please confirm these invoices are uploaded in your GSTR-1 (or IFF) at the earliest?\n\nRegards,\nS. Krishnan & Co.</textarea>',
+        foot: '<button class="btn btn-white" data-close>Cancel</button><button class="btn btn-dark" data-close onclick="Practice.toast(\'Saved as draft (demo — not sent)\')">Save draft</button>' });
+    };
+  }
+
+  function documents(p) {
+    var docs = S.docsFor(c.id);
+    p.innerHTML = '<section class="card"><div class="card-h"><h3>Document vault</h3><label class="btn btn-white sm" style="cursor:pointer">' + ic('upload', 13) + ' Upload<input type="file" multiple hidden id="up"></label></div>' +
+      (docs.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>Tag</th><th class="hide-m">Source</th><th class="hide-m">Added</th><th class="hide-m">Size</th></tr></thead><tbody>' + docs.map(function (d) {
+        return '<tr><td><div class="who"><div class="ficon" style="width:30px;height:30px">' + ic('file', 14) + '</div><div class="n" style="font-weight:500">' + esc(d.n) + (d.fresh ? ' <span class="badge b-indigo">New</span>' : '') + '</div></div></td><td><span class="badge b-gray">' + esc(d.tag) + '</span></td><td class="hide-m">' + esc(d.by) + '</td><td class="hide-m">' + esc(d.at) + '</td><td class="hide-m">' + esc(d.size) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="empty">No documents yet.</div>') + '</section>';
+    p.querySelector('#up').onchange = function () {
+      Array.prototype.forEach.call(this.files, function (f) { S.addUpload({ client: c.id, name: f.name, size: P.fileSize(f.size), tag: 'Uploaded by firm', byName: P.user.name }); });
+      P.toast(this.files.length + ' file(s) added to the vault (name only — stored in this browser)'); go('documents');
+    };
+  }
+
+  function filings(p) {
+    var f = D.FILINGS.filter(function (x) { return x.client === c.id; });
+    p.innerHTML = '<section class="card">' + (f.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Return / payment</th><th>Filed on</th><th class="hide-m">Reference</th><th>Amount</th><th class="hide-m">By</th></tr></thead><tbody>' + f.map(function (x) {
+      return '<tr><td><b style="font-weight:600">' + esc(x.t) + '</b></td><td>' + esc(x.on) + '</td><td class="hide-m mono" style="font-size:11px">' + esc(x.ref) + '</td><td>' + (x.amt ? P.inr(x.amt) : '—') + '</td><td class="hide-m">' + P.av(x.by, 'sm') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">No filings recorded in this demo for ' + esc(c.name) + '.</div>') + '</section>';
+  }
+
+  function messages(p) {
+    if (c.id !== 'acme') { p.innerHTML = '<section class="card"><div class="empty">' + esc(c.contact) + ' hasn\'t been invited to the client portal yet.<br><br><button class="btn btn-dark sm" onclick="Practice.toast(\'Demo: invite not sent\', false)">Invite to portal</button></div></section>'; return; }
+    function draw() {
+      var t = S.thread(c.id);
+      p.innerHTML = '<section class="card"><div class="card-h"><div class="who">' + P.av(c, 'sm') + '<div><div class="n">' + esc(c.contact) + '</div><div class="s">Client portal · ' + esc(c.name) + '</div></div></div></div>' +
+        '<div class="chat" id="chat">' + t.map(function (m) {
+          var me = m.from !== 'client', who = me ? P.member(m.from) : null;
+          return '<div class="msg' + (me ? ' me' : '') + '">' + P.av(m.from, 'sm') + '<div><div class="bubble">' + esc(m.text) + '</div><div class="meta">' + (me ? esc(who.short) : esc(c.contact)) + ' · ' + esc(m.at) + '</div></div></div>';
+        }).join('') + '</div>' +
+        '<form class="composer" id="cf"><textarea class="input" id="ct" rows="1" placeholder="Reply to ' + esc(c.contact.split(' ')[0]) + '…" aria-label="Message"></textarea><button class="btn btn-indigo">Send</button></form></section>';
+      var ch = p.querySelector('#chat'); ch.scrollTop = ch.scrollHeight;
+      S.markRead(c.id, 'ca');
+      p.querySelector('#cf').onsubmit = function (e) { e.preventDefault(); var v = p.querySelector('#ct').value.trim(); if (!v) return; S.send(c.id, 'sk', v); draw(); };
+      p.querySelector('#ct').onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); p.querySelector('#cf').requestSubmit(); } };
+    }
+    draw();
+  }
+
+  function go(t) {
+    tab = t; history.replaceState(null, '', '?id=' + c.id + (t === 'overview' ? '' : '&tab=' + t));
+    el.innerHTML = header() + tabs();
+    var p = el.querySelector('#pane');
+    if (t === 'kanban') P.kanban(p, S.tasks(c.id));
+    else ({ overview: overview, documents: documents, filings: filings, messages: messages })[t](p);
+    el.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
+    el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
+    el.querySelector('#req').onclick = function () {
+      P.modal({ title: 'Request a document from ' + c.contact, body: '<label class="flabel">Document</label><input class="input" id="rq" placeholder="e.g. Bank statement — November 2026" style="margin-bottom:12px"><label class="flabel">Needed for</label><input class="input" placeholder="e.g. GSTR-3B · Nov">',
+        foot: '<button class="btn btn-white" data-close>Cancel</button><button class="btn btn-dark" id="ok">Send request</button>',
+        onOpen: function (m, close) { m.querySelector('#ok').onclick = function () { var v = m.querySelector('#rq').value.trim(); if (!v) { m.querySelector('#rq').focus(); return; } close(); P.toast('Request for "' + v + '" queued (demo)'); }; } });
+    };
+  }
+  go(TABS.some(function (t) { return t[0] === tab; }) ? tab : 'overview');
+})(Practice);
+</script>
+</body>
+</html>

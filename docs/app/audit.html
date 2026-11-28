@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit Logs — Practice</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-area="ca" data-page="audit" data-crumbs="<b>Audit Logs</b>">
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, S = P.state, esc = P.esc, ic = P.icon;
+  var el = document.getElementById('content');
+  var flagged = false, who = 'all', act = 'all';
+  var ACT = { FILING: 'b-green', DOC: 'b-blue', AUTH: 'b-red', AI: 'b-violet', PAYMENT: 'b-amber', ROLE: 'b-indigo', MFA: 'b-gray', TASK: 'b-blue', MSG: 'b-gray' };
+  function hex() { var h = ''; for (var i = 0; i < 8; i++) h += '0123456789abcdef'[Math.floor(Math.random() * 16)]; return h.slice(0, 4) + '…' + h.slice(4); }
+
+  // events created in this browser (uploads, messages, kanban moves…) become log rows
+  var live = S.raw.events.map(function (e) {
+    var a = /uploaded/i.test(e.text) ? 'DOC.UPLOAD' : /moved to/i.test(e.text) ? 'TASK.MOVE' : /message/i.test(e.text) ? 'MSG.SEND' : /paid|payment/i.test(e.text) ? 'PAYMENT.RECEIVED' : /AI/i.test(e.text) ? 'AI.APPROVE' : 'TASK.UPDATE';
+    e.hash = e.hash || hex();
+    return { ts: e.at, ago: 'this session', who: e.byClient ? 'client' : 'sk', act: a, actD: '', tgt: e.text, tgtD: e.sub || '', ip: 'this browser', dev: 'Demo', h: e.hash };
+  });
+  S.save();
+  var ALL = live.concat(D.AUDIT);
+  function name(w) { return w === 'client' ? ['Acme (client)', 'Client portal'] : w === 'ai' ? ['AI Agent', 'On behalf of SK'] : w === 'sys' ? ['System', 'Automated'] : [P.member(w).short, P.member(w).role]; }
+
+  function draw() {
+    var rows = ALL.filter(function (r) { return (!flagged || r.flag) && (who === 'all' || r.who === who) && (act === 'all' || r.act.indexOf(act) === 0); });
+    el.querySelector('#rows').innerHTML = rows.length ? rows.map(function (r) {
+      var n = name(r.who), fam = r.act.split('.')[0];
+      return '<tr' + (r.flag ? ' class="flag"' : '') + '><td style="white-space:nowrap"><div class="mono" style="font-size:11.5px">' + esc(r.ts) + '</div><div class="subtle" style="font-size:11px">' + esc(r.ago) + '</div></td>' +
+        '<td><div class="who">' + P.av(r.who, 'sm') + '<div><div class="n" style="font-size:12px">' + esc(n[0]) + '</div><div class="s">' + esc(n[1]) + '</div></div></div></td>' +
+        '<td><span class="badge ' + (ACT[fam] || 'b-gray') + '" style="text-transform:none" >' + esc(r.act) + '</span>' + (r.actD ? '<div class="s muted" style="font-size:11px;margin-top:3px">' + esc(r.actD) + '</div>' : '') + '</td>' +
+        '<td><div style="font-size:12.5px;font-weight:500">' + esc(r.tgt) + '</div><div style="font-size:11px;' + (r.flag ? 'color:#b45309' : 'color:#64748b') + '">' + (r.flag ? '⚠ ' : '') + esc(r.tgtD) + '</div></td>' +
+        '<td class="hide-m"><div class="mono" style="font-size:11px">' + esc(r.ip) + '</div><div class="subtle" style="font-size:11px">' + esc(r.dev) + '</div></td><td class="hide-m hash">' + esc(r.h) + '</td></tr>';
+    }).join('') : '<tr><td colspan="6"><div class="empty">No events match these filters.</div></td></tr>';
+    el.querySelector('#cnt').textContent = 'Showing ' + rows.length + ' of ' + (1847 + live.length).toLocaleString('en-IN') + ' events in the last 24h';
+    el.querySelector('#fl').classList.toggle('on', flagged);
+  }
+
+  el.innerHTML = '<div class="page-h"><div><h1 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Audit logs <span class="badge b-green" id="chain">' + ic('check', 11, 3) + ' Chain intact</span></h1><div class="sub">Immutable · hash-chained · retained 7 years per ICAI peer-review guidelines</div></div>' +
+    '<div class="acts"><button class="btn btn-white" id="verify">Verify chain integrity</button><button class="btn btn-dark" id="pdf">' + ic('download', 14) + ' Export PDF</button></div></div>' +
+    '<div class="grid g-kpi" style="margin-bottom:18px"><div class="kpi"><div class="l">Events (24h)</div><div class="v">' + (1847 + live.length).toLocaleString('en-IN') + '</div></div><div class="kpi"><div class="l">Users active</div><div class="v">6 / 6</div></div>' +
+    '<div class="kpi red"><div class="l">Flagged events</div><div class="v">3</div></div><div class="kpi"><div class="l">Last integrity check</div><div class="v" id="lc" style="font-size:20px;color:#16a34a">✓ 2m ago</div></div></div>' +
+    '<div class="toolbar"><select class="input" id="who" style="width:auto" aria-label="User"><option value="all">All users</option>' + D.TEAM.map(function (m) { return '<option value="' + m.id + '">' + esc(m.short) + '</option>'; }).join('') + '<option value="client">Clients</option><option value="ai">AI Agent</option><option value="sys">System</option></select>' +
+    '<select class="input" id="act" style="width:auto" aria-label="Action"><option value="all">All actions</option><option>FILING</option><option>DOC</option><option>AUTH</option><option>PAYMENT</option><option>ROLE</option><option>AI</option><option>TASK</option><option>MSG</option></select>' +
+    '<button class="chip" id="fl">⚠ Flagged only</button></div>' +
+    '<section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Timestamp (IST)</th><th>Actor</th><th>Action</th><th>Target</th><th class="hide-m">IP · Device</th><th class="hide-m">Event hash</th></tr></thead><tbody id="rows"></tbody></table></div>' +
+    '<div class="card-h" style="border-top:1px solid #eef2f6;border-bottom:0"><span class="muted" style="font-size:12px" id="cnt"></span><span style="display:flex;gap:6px"><button class="btn btn-white sm" disabled>← Prev</button><button class="btn btn-white sm" onclick="Practice.toast(\'Demo: only the latest events are included\', false)">Next →</button></span></div></section>';
+
+  el.querySelector('#fl').onclick = function () { flagged = !flagged; draw(); };
+  el.querySelector('#who').onchange = function () { who = this.value; draw(); };
+  el.querySelector('#act').onchange = function () { act = this.value; draw(); };
+  el.querySelector('#verify').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'Verifying 1,847 hashes…';
+    setTimeout(function () { b.disabled = false; b.textContent = 'Verify chain integrity'; el.querySelector('#lc').textContent = '✓ just now'; P.toast('Chain verified — no gaps or tampering detected'); }, 1400);
+  };
+  el.querySelector('#pdf').onclick = function () { P.toast('Demo: PDF export is not available in this preview', false); };
+  draw();
+})(Practice);
+</script>
+</body>
+</html>

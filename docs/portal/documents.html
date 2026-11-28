@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documents — Your Portal</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body data-area="client" data-page="documents" data-crumbs="<b>Documents</b>">
+<main class="content" id="content"></main>
+<script src="../assets/app.js"></script>
+<script src="portal.js"></script>
+<script>
+(function (P) {
+  if (!P.user) return;
+  var D = P.data, S = P.state, esc = P.esc, ic = P.icon;
+  var el = document.getElementById('content');
+
+  function draw() {
+    var reqs = D.REQUESTS.filter(function (r) { return r.client === 'acme'; });
+    var docs = S.docsFor('acme').filter(function (d) { return !/Tally|GSTN|IT portal|S\. Krishnan/.test(d.by); });
+    el.innerHTML = '<div class="page-h"><div><h1>Documents</h1><div class="sub">Everything you\'ve shared with S. Krishnan & Co.</div></div></div>' +
+      '<div class="grid g-2" style="align-items:start"><div class="stack">' +
+      '<section class="card"><div class="card-h"><h3>Requested by your CA</h3></div>' + reqs.map(function (r) {
+        var done = S.isFulfilled(r.id);
+        return '<div class="row row-wrap"><div class="ficon ' + (done ? 'green' : r.urgent ? 'red' : 'amber') + '">' + ic(done ? 'check' : 'file', 16) + '</div><div class="grow"><div class="t">' + esc(r.t) + '</div><div class="d">' + esc(r.why) + ' · asked ' + r.asked + '</div></div>' +
+          (done ? '<span class="badge b-green">Sent ✓</span>' : '<button class="btn btn-indigo sm" data-up="' + r.id + '">' + ic('upload', 12, 2.4) + ' Upload</button>') + '</div>';
+      }).join('') + '</section>' +
+      '<section class="card"><div class="card-h"><h3>Shared with your CA</h3><span class="muted" style="font-size:12px">' + docs.length + ' files</span></div>' +
+      docs.map(function (d) { return '<div class="row"><div class="ficon" style="width:32px;height:32px">' + ic('file', 15) + '</div><div class="grow"><div class="t">' + esc(d.n) + (d.fresh ? ' <span class="badge b-indigo">New</span>' : '') + '</div><div class="d">' + esc(d.tag) + ' · ' + esc(d.at) + ' · ' + esc(d.size) + '</div></div></div>'; }).join('') + '</section></div>' +
+      '<div class="stack" id="upload"><label class="dropzone" id="dz"><div class="dz-ico">' + ic('upload', 20) + '</div><div style="font-size:13.5px;font-weight:600">Drop files here or tap to upload</div><div class="muted" style="font-size:11.5px;margin-top:4px">PDF, images, Excel · up to 25 MB each</div><input type="file" multiple hidden id="file"></label>' +
+      '<section class="card"><div class="card-b" style="font-size:12.5px;line-height:1.6"><b>Other ways to send documents</b><div class="muted" style="margin-top:6px">✉️ Email to <b style="color:#334155">acme@docs.skca.test</b><br>💬 WhatsApp your CA — files land in the same place<br>🔒 Uploads are encrypted and kept for 7 years</div></div></section></div></div>';
+    el.querySelectorAll('[data-up]').forEach(function (b) { b.onclick = function () { Portal.pick(b.dataset.up, draw); }; });
+    Portal.dropzone(el.querySelector('#dz'), el.querySelector('#file'), draw);
+  }
+  draw();
+})(Practice);
+</script>
+</body>
+</html>
