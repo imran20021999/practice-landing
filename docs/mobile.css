@@ -1,0 +1,95 @@
+/* Practice — mobile & tablet layer. Loaded after page styles on every page. */
+
+img,svg,video{max-width:100%}
+html{-webkit-text-size-adjust:100%}
+
+/* Hamburger button: hidden on desktop */
+.nav-toggle{display:none;width:40px;height:40px;border:1px solid #e2e8f0;background:#fff;border-radius:9px;align-items:center;justify-content:center;cursor:pointer;color:#0f172a;padding:0;flex-shrink:0}
+.nav-toggle .i-close{display:none}
+nav.site.open .nav-toggle .i-open{display:none}
+nav.site.open .nav-toggle .i-close{display:block}
+.compare-scroll{width:100%}
+
+@media (max-width:860px){
+  /* ---- spacing & type ---- */
+  .container{padding:0 20px}
+  section{padding:56px 0}
+  .section-title{font-size:28px;line-height:1.2}
+  .section-sub{font-size:15px}
+  .hero{padding:44px 0 56px}
+  .hero h1{font-size:38px !important}
+  .hero-sub{font-size:16px}
+  .phero{padding:44px 0 40px}
+  .phero-title{font-size:32px !important}
+  .phero-sub{font-size:15.5px}
+  .cta{padding:56px 0}
+  .cta h2{font-size:26px}
+
+  /* full-width primary actions */
+  .hero-cta,.phero-cta{flex-direction:column;align-items:stretch}
+  .hero-cta .btn,.phero-cta .btn{justify-content:center;padding:13px 20px}
+  .hero-note{justify-content:center}
+
+  /* ---- nav ---- */
+  .nav-inner{padding:10px 20px;gap:12px;flex-wrap:wrap}
+  .nav-right{margin-left:auto}
+  .nav-right .btn-ghost{display:none}
+  .nav-right .btn{padding:10px 14px}
+  .nav-toggle{display:inline-flex}
+
+  nav.site .nav-links{display:none !important}
+  nav.site.open{background:#fff;max-height:100vh;overflow-y:auto;box-shadow:0 20px 40px -20px rgba(15,23,42,.25)}
+  nav.site.open .nav-links{display:flex !important;flex-direction:column;align-items:stretch;order:3;flex-basis:100%;margin:4px 0 10px;gap:2px;font-size:15px}
+  nav.site.open .nav-links > a.nav-trigger,
+  nav.site.open .nav-trigger{padding:13px 4px;justify-content:space-between;border-radius:0;border-bottom:1px solid #f1f5f9;color:#0f172a;background:none !important}
+  nav.site.open .nav-item:hover .nav-trigger svg{transform:none}
+  nav.site.open .nav-item.open .nav-trigger svg{transform:rotate(180deg)}
+
+  /* dropdowns become accordions inside the menu */
+  nav.site .dropdown{position:static;width:auto !important;opacity:1;visibility:visible;transform:none;box-shadow:none;border:0;padding:4px 0 10px;display:none !important;pointer-events:auto;transition:none}
+  nav.site .dropdown::before{display:none}
+  nav.site .nav-item.open .dropdown{display:block !important}
+  nav.site .dd-section-label{padding:10px 4px 6px}
+  nav.site .dd-item{padding:10px 4px}
+  nav.site .dd-footer{display:none}
+  nav.site.open .nav-links::after{content:"";display:block}
+
+  /* ---- home page ---- */
+  .stats{display:grid !important;grid-template-columns:1fr 1fr;gap:18px;padding:20px;margin-top:40px}
+  .stat .n{font-size:24px}
+  .preview{padding:10px;margin-top:36px;border-radius:14px}
+  .pv-main{padding:14px}
+  .pv-kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .pv-row{grid-template-columns:1fr}
+  .int-grid{grid-template-columns:repeat(2,1fr) !important}
+  .pricing-toggle label{padding:8px 14px}
+  .plan .pp{font-size:32px}
+  .compare{margin-top:48px}
+  .compare-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e2e8f0;border-radius:14px}
+  .compare-scroll .compare-table{min-width:560px;border:0;border-radius:0;font-size:12px}
+  .faq summary{padding:16px 18px;gap:12px}
+  .faq .ans{padding:0 18px 16px}
+  .persona,.quote,.plan,.feat,.pain{padding:22px}
+  .feat{flex-direction:column}
+
+  /* ---- sub-pages ---- */
+  .breakdown{gap:28px;padding:40px 0}
+  .phero-visual{min-height:0;padding:12px}
+  .cap{padding:20px}
+  [style*="grid-template-columns:140px"]{grid-template-columns:1fr !important;gap:10px !important}
+  .code-block{overflow-x:auto;font-size:10.5px}
+  [style*="display:flex;gap:20px;align-items:center;padding:20px"]{flex-direction:column;align-items:flex-start !important;gap:12px !important}
+  .compare-sub::after{content:" Swipe the table sideways to see every plan →";display:block;margin-top:4px;color:#4338ca;font-weight:500}
+
+  /* ---- footer ---- */
+  .f-inner{grid-template-columns:1fr 1fr !important;gap:28px}
+  .f-inner > .f-col:first-child{grid-column:1 / -1}
+  .f-bottom{flex-direction:column;gap:8px}
+}
+
+@media (max-width:400px){
+  .hero h1{font-size:33px !important}
+  .phero-title{font-size:29px !important}
+  .section-title{font-size:25px}
+  .nav-right .btn{padding:9px 12px;font-size:12.5px}
+}
