@@ -88,6 +88,12 @@
     h2{font-size:22px}
     .input{font-size:16px} /* stops iOS zoom on focus */
   }
+  .role-switch{display:flex;gap:4px;padding:4px;background:#f1f5f9;border-radius:10px;margin-bottom:22px}
+  .role-switch a{flex:1;text-align:center;padding:9px 10px;border-radius:7px;font-size:13px;font-weight:500;color:#64748b;text-decoration:none}
+  .role-switch a:hover{color:#0f172a}
+  .role-switch a.on{background:#fff;color:#0f172a;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  .switch-note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin:-8px 0 18px}
+  .switch-note a{color:#92400e;font-weight:600;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -129,6 +135,7 @@
 
   <section class="form-side">
     <div class="form-box">
+      <nav class="role-switch" aria-label="Who is signing in"><a href="login.html" class="on" aria-current="page">CA firm</a><a href="portal/login.html">Client</a></nav>
       <h2>Sign in to your firm</h2>
       <div class="sub">New here? <a href="signup.html">Register your firm</a></div>
 
@@ -189,7 +196,14 @@
   // Demo sign-in: checked in the browser against the demo accounts in assets/app.js.
   // For a real backend, replace P.auth.login() below with a POST to your API.
   var A = P.auth;
-  var me = A.user(); if (me) { location.replace(A.home(me)); return; }
+  var me = A.user();
+  if (me && me.role === 'ca') { location.replace(A.home(me)); return; }
+  if (me) {
+    var note = document.createElement('div');
+    note.className = 'switch-note';
+    note.innerHTML = 'You\'re signed in to the client portal as ' + P.esc(me.name) + '. Signing in here switches accounts. <a href="' + A.home(me) + '">Back to the client portal →</a>';
+    var rs = document.querySelector('.role-switch'); rs.parentNode.insertBefore(note, rs.nextSibling);
+  }
 
   var form = document.getElementById('login');
   var notice = document.getElementById('notice');
