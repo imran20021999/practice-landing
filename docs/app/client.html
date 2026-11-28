@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Client — Practice</title><meta name="robots" content="noindex">
+<title>Client — Docker CA</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="../assets/app.css">
 </head>
@@ -14,7 +14,7 @@
   if (!P.user) return;
   var D = P.data, S = P.state, esc = P.esc, ic = P.icon;
   var c = P.client(P.qs('id')) || P.client('acme');
-  document.title = c.name + ' — Practice';
+  document.title = c.name + ' — Docker CA';
   var cr = document.getElementById('crumb'); if (cr) cr.textContent = c.name;
   var el = document.getElementById('content');
   var tab = P.qs('tab') || 'overview';

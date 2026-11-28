@@ -1,4 +1,4 @@
-// Practice — mobile menu: hamburger toggle + accordion dropdowns.
+// Docker CA — mobile menu: hamburger toggle + accordion dropdowns.
 (function () {
   var nav = document.querySelector('nav.site');
   if (!nav) return;

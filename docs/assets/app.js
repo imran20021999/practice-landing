@@ -1,4 +1,4 @@
-/* Practice — demo app runtime: auth, sample data, shared state, shell, helpers.
+/* Docker CA — demo app runtime: auth, sample data, shared state, shell, helpers.
    Everything runs in the browser. Nothing is sent to any server. */
 (function () {
   'use strict';
@@ -401,10 +401,10 @@
     var nav = navHtml(area, page);
 
     var side = area === 'ca'
-      ? '<aside class="sidebar sb-dark" id="sidebar"><a class="sb-brand" href="dashboard.html"><div class="mark">CA</div><div><div class="n">Practice</div><div class="s">' + esc(user.firm) + '</div></div></a>' +
+      ? '<aside class="sidebar sb-dark" id="sidebar"><a class="sb-brand" href="dashboard.html"><div class="mark">DC</div><div><div class="n">Docker CA</div><div class="s">' + esc(user.firm) + '</div></div></a>' +
         '<nav class="sb-nav" aria-label="Main">' + nav + '</nav>' +
         '<div class="sb-foot"><span class="av c5">' + user.initials + '</span><div style="min-width:0"><div class="n">' + esc(user.name) + '</div><div class="s">' + esc(user.title) + '</div></div></div></aside>'
-      : '<aside class="sidebar sb-light" id="sidebar"><a class="sb-brand" href="index.html"><div class="mark">CA</div><div><div class="n">Your Portal</div><div class="s">by ' + esc(user.firm) + '</div></div></a>' +
+      : '<aside class="sidebar sb-light" id="sidebar"><a class="sb-brand" href="index.html"><div class="mark">DC</div><div><div class="n">Your Portal</div><div class="s">by ' + esc(user.firm) + '</div></div></a>' +
         '<nav class="sb-nav" aria-label="Main">' + nav + '</nav>' +
         '<div class="sb-card"><div style="font-size:10.5px;color:#64748b;font-weight:700;letter-spacing:.05em">YOUR CA</div><div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="av c1">PR</span><div><div style="font-size:12.5px;font-weight:600;color:#0f172a">CA Priya R.</div><div style="font-size:11px;color:#64748b">Replies in ~2 hrs</div></div></div><a href="messages.html" class="btn btn-indigo sm" style="width:100%;margin-top:10px">Send a message</a></div>' +
         '<div class="sb-foot"><span class="av c2">' + user.initials + '</span><div style="min-width:0"><div class="n">' + esc(user.name) + '</div><div class="s">Acme Textiles</div></div></div></aside>';
@@ -421,7 +421,7 @@
       '<div class="av-menu" id="av-menu"><button aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"><span class="av ' + (area === 'ca' ? 'c5' : 'c2') + '">' + user.initials + '</span></button>' +
       '<div class="dropdown-menu" role="menu"><div class="hd"><div style="font-weight:600;font-size:13px">' + esc(user.name) + '</div><div class="muted" style="font-size:12px">' + esc(user.email) + '</div></div>' +
       (area === 'ca' ? '<a href="settings.html" role="menuitem">' + icon('gear', 14) + ' Settings</a>' : '<a href="messages.html" role="menuitem">' + icon('chat', 14) + ' Message your CA</a>') +
-      '<a href="' + BASE + 'index.html" role="menuitem">' + icon('home', 14) + ' Practice website</a>' +
+      '<a href="' + BASE + 'index.html" role="menuitem">' + icon('home', 14) + ' Docker CA website</a>' +
       '<button class="mi" id="sign-out" role="menuitem">' + icon('out', 14) + ' Sign out</button></div></div>' +
       '</div></header>';
 

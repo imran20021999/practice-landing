@@ -1,6 +1,6 @@
-# Practice — landing site
+# Docker CA — landing site
 
-Static HTML export of the "Practice — CA Platform Landing Page" artifact: the home page plus 19 sub-pages (product, solutions, resources) sharing `styles.css`. No build step.
+Static HTML export of the "Docker CA — CA Platform Landing Page" artifact: the home page plus 19 sub-pages (product, solutions, resources) sharing `styles.css`. No build step.
 
 ## Deploy to GitHub Pages
 1. Push this repo to GitHub (this `docs/` folder at the repo root).

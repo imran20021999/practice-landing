@@ -1,4 +1,4 @@
-/* Practice — mobile & tablet layer. Loaded after page styles on every page. */
+/* Docker CA — mobile & tablet layer. Loaded after page styles on every page. */
 
 img,svg,video{max-width:100%}
 html{-webkit-text-size-adjust:100%}
