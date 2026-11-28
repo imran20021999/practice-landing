@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — Practice</title>
+<meta name="description" content="Sign in to your Practice firm workspace.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .shell{display:flex;min-height:100vh}
+
+  /* ---- left: brand pitch ---- */
+  .pitch{width:48%;background:linear-gradient(170deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%);color:#fff;padding:48px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .blob{position:absolute;border-radius:50%;pointer-events:none}
+  .blob.a{top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(124,58,237,.3) 0%,transparent 70%)}
+  .blob.b{bottom:-100px;left:-60px;width:320px;height:320px;background:radial-gradient(circle,rgba(79,70,229,.25) 0%,transparent 70%)}
+  .brand{display:flex;align-items:center;gap:12px;position:relative;width:max-content}
+  .brand-mark{width:40px;height:40px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+  .brand-name{font-weight:700;font-size:16px}
+  .brand-sub{font-size:11px;color:#94a3b8}
+  .hello{margin-top:72px;position:relative}
+  .kicker{font-size:11px;color:#a5b4fc;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .hello h1{margin:14px 0 0;font-size:34px;font-weight:600;line-height:1.2;max-width:460px;letter-spacing:-.01em}
+  .hello p{margin:14px 0 0;color:#cbd5e1;font-size:14px;line-height:1.55;max-width:420px}
+  .features{margin-top:44px;display:flex;flex-direction:column;gap:18px;position:relative;max-width:420px}
+  .feature{display:flex;gap:12px;align-items:flex-start}
+  .feature-ico{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);color:#c7d2fe;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(255,255,255,.1)}
+  .feature .t{font-size:13px;font-weight:600}
+  .feature .d{font-size:12px;color:#94a3b8;margin-top:2px}
+  .pitch-foot{margin-top:auto;padding-top:40px;position:relative;color:#64748b;font-size:11px;display:flex;justify-content:space-between;gap:12px}
+  .pitch-foot a{color:#94a3b8}
+  .pitch-foot a:hover{color:#fff}
+
+  /* ---- right: form ---- */
+  .form-side{flex:1;display:flex;align-items:center;justify-content:center;padding:48px}
+  .form-box{width:100%;max-width:380px}
+  h2{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em}
+  .sub{color:#64748b;font-size:13.5px;margin-top:6px}
+  .sub a,.link{color:#4338ca;font-weight:500}
+  .sub a:hover,.link:hover{text-decoration:underline}
+  form{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+  .lbl-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  label.f{font-size:11px;font-weight:600;color:#475569;letter-spacing:.04em;text-transform:uppercase;display:block}
+  .lbl-row label.f{margin:0}
+  .field > label.f{margin-bottom:6px}
+  .lbl-row .link{font-size:12px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+  .input{width:100%;padding:11px 14px;border:1px solid #e2e8f0;border-radius:9px;font-size:14px;font-family:inherit;color:#0f172a;background:#fff;transition:border-color .15s,box-shadow .15s}
+  .input::placeholder{color:#94a3b8}
+  .input:focus{border-color:#4f46e5;outline:none;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .input.invalid{border-color:#dc2626}
+  .err{font-size:11.5px;color:#dc2626;margin-top:5px;display:none}
+  .invalid ~ .err{display:block}
+  .pw{position:relative}
+  .pw .input{padding-right:44px}
+  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:7px;color:#94a3b8;cursor:pointer}
+  .eye:hover{color:#475569;background:#f8fafc}
+  .eye .off{display:none}
+  .eye[aria-pressed="true"] .on{display:none}
+  .eye[aria-pressed="true"] .off{display:block}
+  .keep{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#475569;cursor:pointer;margin-top:2px}
+  .keep input{width:14px;height:14px;accent-color:#4f46e5;margin:0}
+  .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
+  .btn-primary{background:#0f172a;color:#fff;border:0;margin-top:6px}
+  .btn-primary:hover{background:#1e293b}
+  .btn-ghost{background:#fff;color:#334155;border:1px solid #e2e8f0;font-weight:500}
+  .btn-ghost:hover{border-color:#cbd5e1;background:#f8fafc}
+  .or{display:flex;align-items:center;gap:10px;margin:10px 0 0;color:#94a3b8;font-size:11px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:#e2e8f0}
+  .notice{display:none;padding:11px 13px;border-radius:9px;font-size:12.5px;line-height:1.5;background:#eef2ff;color:#3730a3;border:1px solid #e0e7ff}
+  .notice.show{display:block}
+  .mfa{margin-top:28px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;display:flex;gap:10px}
+  .mfa-ico{width:28px;height:28px;border-radius:7px;background:#dcfce7;color:#166534;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mfa .t{font-size:12.5px;font-weight:600}
+  .mfa .d{font-size:11.5px;color:#64748b;margin-top:2px}
+  .back{margin-top:24px;text-align:center;font-size:12px;color:#94a3b8}
+
+  /* ---- mobile ---- */
+  @media (max-width:860px){
+    .shell{flex-direction:column}
+    .pitch{width:auto;padding:20px}
+    .hello,.features,.pitch-foot{display:none}
+    .brand-mark{width:34px;height:34px;font-size:14px}
+    .form-side{padding:32px 20px 48px;align-items:flex-start}
+    .form-box{max-width:420px;margin:0 auto}
+    h2{font-size:22px}
+    .input{font-size:16px} /* stops iOS zoom on focus */
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <section class="pitch">
+    <div class="blob a"></div><div class="blob b"></div>
+    <a href="index.html" class="brand" aria-label="Practice home">
+      <div class="brand-mark">CA</div>
+      <div><div class="brand-name">Practice</div><div class="brand-sub">for Chartered Accountants</div></div>
+    </a>
+
+    <div class="hello">
+      <div class="kicker">Welcome back</div>
+      <h1>The quiet practice.<br>Fewer deadlines missed.</h1>
+      <p>Your compliance calendar, kanban, client docs and audit trail — in one place, with an AI agent watching the deadlines so you don't have to.</p>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div><div class="t">GST · TDS · ITR · ROC deadlines, on autopilot</div><div class="d">Nudges, drafts, and reminders handled for you</div></div>
+      </div>
+      <div class="feature">
+        <div class="feature-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg></div>
+        <div><div class="t">AI agent catches the mismatches you'd miss</div><div class="d">GSTR-2B reconciliation, ITC flags, workload rebalancing</div></div>
+      </div>
+      <div class="feature">
+        <div class="feature-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div><div class="t">ICAI-aligned audit trail · 7-year retention</div><div class="d">Hash-chained, tamper-evident, exportable for peer review</div></div>
+      </div>
+    </div>
+
+    <div class="pitch-foot">
+      <div>© 2026 Practice Technologies · Made in Chennai</div>
+      <div style="display:flex;gap:16px"><a href="index.html#faq">Help</a><a href="product/audit.html">Security</a></div>
+    </div>
+  </section>
+
+  <section class="form-side">
+    <div class="form-box">
+      <h2>Sign in to your firm</h2>
+      <div class="sub">New here? <a href="signup.html">Register your firm</a></div>
+
+      <form id="login" novalidate>
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+        <div class="field">
+          <label class="f" for="email">Work email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="username" placeholder="you@yourfirm.in" required>
+          <div class="err">Enter a valid email address.</div>
+        </div>
+
+        <div class="field">
+          <div class="lbl-row">
+            <label class="f" for="password">Password</label>
+            <button type="button" class="link" id="forgot">Forgot?</button>
+          </div>
+          <div class="pw">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+            <button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false">
+              <svg class="on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+            </button>
+            <div class="err">Enter your password.</div>
+          </div>
+        </div>
+
+        <label class="keep"><input type="checkbox" name="remember" checked> Keep me signed in on this device</label>
+
+        <button type="submit" class="btn btn-primary">Sign in</button>
+
+        <div class="or">OR</div>
+
+        <button type="button" class="btn btn-ghost" data-sso="ICAI SSO">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 16h.01M12 16h.01M16 16h.01"/></svg>
+          Sign in with ICAI SSO
+        </button>
+        <button type="button" class="btn btn-ghost" data-sso="Google">
+          <svg width="15" height="15" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Sign in with Google
+        </button>
+      </form>
+
+      <div class="mfa">
+        <div class="mfa-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div><div class="t">MFA required for Partners</div><div class="d">After password, verify via Authenticator app or SMS OTP</div></div>
+      </div>
+
+      <div class="back"><a href="index.html" class="link">← Back to home</a></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // ---- CONFIG: set these to your backend to make sign-in live.
+  // LOGIN_ENDPOINT receives POST {email, password, remember} as JSON and should return 2xx on success.
+  // APP_URL is where a signed-in user is sent afterwards.
+  var LOGIN_ENDPOINT = '';
+  var APP_URL = '';
+
+  var form = document.getElementById('login');
+  var notice = document.getElementById('notice');
+  var email = document.getElementById('email');
+  var pw = document.getElementById('password');
+
+  function say(msg) { notice.textContent = msg; notice.classList.add('show'); }
+  var NOT_LIVE = "Sign-in isn't live yet. Accounts will open here once the Practice app launches — new firms can register now.";
+
+  function check(el) {
+    var bad = !el.checkValidity();
+    el.classList.toggle('invalid', bad);
+    el.setAttribute('aria-invalid', bad);
+    return !bad;
+  }
+  [email, pw].forEach(function (el) {
+    el.addEventListener('input', function () { if (el.classList.contains('invalid')) check(el); });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ok = check(email) & check(pw);
+    if (!ok) { (email.classList.contains('invalid') ? email : pw).focus(); return; }
+    if (!LOGIN_ENDPOINT) return say(NOT_LIVE);
+    var btn = form.querySelector('[type=submit]');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    fetch(LOGIN_ENDPOINT, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value, password: pw.value, remember: form.remember.checked })
+    }).then(function (r) {
+      if (!r.ok) throw r;
+      location.href = APP_URL || 'index.html';
+    }).catch(function () {
+      say('That email and password don’t match. Try again or reset your password.');
+      btn.disabled = false; btn.textContent = 'Sign in';
+    });
+  });
+
+  document.getElementById('eye').addEventListener('click', function () {
+    var on = pw.type === 'password';
+    pw.type = on ? 'text' : 'password';
+    this.setAttribute('aria-pressed', on);
+    this.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+  });
+
+  document.getElementById('forgot').addEventListener('click', function () {
+    if (!LOGIN_ENDPOINT) return say(NOT_LIVE);
+    say('Enter your work email above, and we’ll send a reset link once password reset is connected.');
+    email.focus();
+  });
+
+  document.querySelectorAll('[data-sso]').forEach(function (b) {
+    b.addEventListener('click', function () { say('Sign in with ' + b.dataset.sso + ' is coming soon. Please use your email and password.'); });
+  });
+})();
+</script>
+</body>
+</html>
