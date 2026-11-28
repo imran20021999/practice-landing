@@ -69,6 +69,8 @@
   .role-switch a.on{background:#fff;color:#0f172a;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.08)}
   .switch-note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin:-8px 0 18px}
   .switch-note a{color:#92400e;font-weight:600;text-decoration:underline}
+  .demo-fill{display:flex;gap:8px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:9px;padding:9px 12px;font-size:12.5px;line-height:1.45;margin-top:16px}
+  .demo-fill b{font-weight:600}
 </style>
 </head>
 <body>
@@ -89,6 +91,7 @@
     <nav class="role-switch" aria-label="Who is signing in"><a href="../login.html">CA firm</a><a href="login.html" class="on" aria-current="page">Client</a></nav>
     <h2>Sign in to your portal</h2>
     <div class="sub">We'll send a code to verify it's you. No password to remember.</div>
+    <div class="demo-fill" role="note"><span aria-hidden="true">✨</span><span><b>Demo account filled in.</b> Press Send code, then Verify &amp; sign in.</span></div>
     <div class="tabs" role="tablist">
       <button class="tab on" role="tab" aria-selected="true" data-tab="otp">Mobile OTP</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="email">Email &amp; password</button>
@@ -103,7 +106,7 @@
         <div class="otps" id="otps">
           <input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 2"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 3"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 4"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 5"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Digit 6">
         </div>
-        <div class="hint" style="margin-top:10px">Demo: no SMS is sent — enter the demo OTP you were given.</div>
+        <div class="hint" style="margin-top:10px">Demo: no SMS is sent — the demo code is filled in for you.</div>
       </div>
       <button class="btn" id="otp-btn">Send code</button>
     </form>
@@ -156,6 +159,11 @@
   var mob = document.getElementById('mobile'), panel = document.getElementById('otp-panel'), btn = document.getElementById('otp-btn');
   var boxes = Array.prototype.slice.call(document.querySelectorAll('.otp')), timer;
   function code() { return boxes.map(function (b) { return b.value; }).join(''); }
+  if (P.demo) {
+    mob.value = P.demo.client.mobile;
+    document.getElementById('em').value = P.demo.client.email;
+    document.getElementById('pw').value = P.demo.client.pw;
+  }
   function countdown() {
     var r = document.getElementById('resend'), s = 30; r.disabled = true; clearInterval(timer);
     timer = setInterval(function () { s--; r.textContent = 'Resend in 0:' + ('0' + s).slice(-2); if (s <= 0) { clearInterval(timer); r.disabled = false; r.textContent = 'Resend code'; } }, 1000);
@@ -174,7 +182,8 @@
       mob.classList.remove('bad');
       if (!A.findMobile(digits)) return say("We couldn't find a client with that number. Ask your CA to invite you to the portal.");
       document.getElementById('masked').textContent = '+91 ' + digits.slice(0, 5) + ' ***' + digits.slice(-2);
-      panel.hidden = false; mob.readOnly = true; btn.textContent = 'Verify & sign in'; countdown(); boxes[0].focus();
+      panel.hidden = false; mob.readOnly = true; btn.textContent = 'Verify & sign in'; countdown();
+      if (P.demo && A.findMobile(P.demo.client.mobile) === A.findMobile(digits)) { P.demo.client.otp.split('').forEach(function (c, j) { boxes[j].value = c; }); btn.focus(); } else boxes[0].focus();
       return;
     }
     if (code().length !== 6) { return say('Enter the 6-digit code.'); }

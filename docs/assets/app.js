@@ -552,7 +552,14 @@
     return u;
   }
 
-  var Practice = { BASE: BASE, auth: auth, data: data, state: st, esc: esc, inr: inr, lakh: lakh, days: days, fmt: fmt, parse: parse, dateBox: dateBox, dueBadge: dueBadge,
+  // Demo logins, prefilled on the sign-in pages so the demo is one click.
+  // Remove this (and the prefill in login.html / portal/login.html) before real use.
+  var DEMO = {
+    ca: { email: 'krishnan@skca.test', pw: 'Challan-3826-Mango' },
+    client: { mobile: '98400 00000', otp: '766174', email: 'ravi@acmetextiles.test', pw: 'Balance-5519-Lotus' }
+  };
+
+  var Practice = { BASE: BASE, demo: DEMO, auth: auth, data: data, state: st, esc: esc, inr: inr, lakh: lakh, days: days, fmt: fmt, parse: parse, dateBox: dateBox, dueBadge: dueBadge,
     client: client, member: member, av: av, kanban: kanban, refreshNav: refreshNav, healthBar: healthBar, tag: tag, EVCOL: EVCOL, icon: icon, toast: toast, modal: modal, fileSize: fileSize, qs: qs, user: null };
   window.Practice = Practice;
 
