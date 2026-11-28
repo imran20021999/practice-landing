@@ -15,4 +15,5 @@ python3 -m http.server 8000 --directory docs
 ```
 
 ## Placeholders to wire up
-Buttons pointing at `#signup`, `#login`, `#demo`, `#contact` have no target yet — point them at your app or a form.
+- **Signup** (`docs/signup.html`): all "Start free" buttons land here (pricing buttons add `?plan=starter|growth`). It runs in the browser only — set `SIGNUP_ENDPOINT` near the bottom of the file to your backend to create real accounts. Google/Microsoft buttons show a "coming soon" message.
+- `#login`, `#demo`, `#contact` still have no target — point them at your app or a form.
